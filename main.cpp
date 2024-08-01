@@ -35,60 +35,60 @@ int main(int argc, char *argv[]){
         SDL_WINDOW_SHOWN
     );
 
-    screen = SDL_GetWindowSurface(window);
-
-    SDL_Surface *image;
-
-    image = SDL_LoadBMP("logo.bmp");
-
-    SDL_BlitSurface(image, NULL, screen, NULL);
-    SDL_FreeSurface(image);
-    SDL_UpdateWindowSurface(window);
+    SDL_Renderer* renderer = NULL;
+    renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
 
     if (window == NULL){
         printf("Cannot open window: %s\n", SDL_GetError());
     };
 
+    SDL_Surface * surface = SDL_LoadBMP("logo.bmp");
+    SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, surface);
+
+    SDL_FreeSurface(surface);
+
     // SDL_Delay(3000);
+    SDL_Rect rectangle;
+    rectangle.x = 50;
+    rectangle.y = 50;
+    rectangle.w = 250;
+    rectangle.h = 150;
+
+    SDL_Rect rectangle2;
+    rectangle2.x = 50;
+    rectangle2.y = 50;
+    rectangle2.w = 250;
+    rectangle2.h = 150;
+
+
     bool gameIsRunning = true;
     while(gameIsRunning){
         SDL_Event event;
-
-        int x,y;
-        Uint32 buttons;
-        buttons = SDL_GetMouseState(&x,&y);
 
         while(SDL_PollEvent(&event)){
 
             if(event.type == SDL_QUIT){
                 gameIsRunning=false;
             }
-            if(event.button.button == SDL_BUTTON_LEFT){
-                SetPixel(screen, x, y, 0, 0, 0);
-            }
-            if(event.button.button == SDL_BUTTON_RIGHT){
-                SetPixel(screen, x, y, 255, 128, 128);
-            }
             if(event.type == SDL_MOUSEMOTION){
-                std::cout << "mouse is moving\n";
+                rectangle2.x = event.motion.x;
+                rectangle2.y = event.motion.y;
             }
-            if(event.type == SDL_KEYDOWN){
-                std::cout << "you pressed a key\n";
-                if(event.key.keysym.sym == SDLK_0){
-                    std::cout << "0 was pressed\n";
-                }else{
-                    std::cout << "0 was not pressed\n";
-                }
-            }
-
-            const Uint8* state = SDL_GetKeyboardState(NULL);
-            if(state[SDL_SCANCODE_RIGHT]){
-                std::cout << "right arrow key is pressed\n";
-            }
-            SDL_UpdateWindowSurface(window);
         }
+        SDL_SetRenderDrawColor(renderer, 255, 255, 255, SDL_ALPHA_OPAQUE);
+        SDL_RenderClear(renderer);
+
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
+        SDL_RenderDrawLine(renderer, 5, 5, 100, 120);
+
+        // SDL_RenderDrawRect(renderer, &rectangle);
+        SDL_RenderCopy(renderer, texture, NULL, &rectangle);
+        SDL_RenderCopy(renderer, texture, NULL, &rectangle2);
+
+        SDL_RenderPresent(renderer);
     }
 
+    SDL_DestroyTexture(texture);
 
     SDL_DestroyWindow(window);
 
