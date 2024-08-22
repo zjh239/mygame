@@ -1,9 +1,37 @@
 // #include "/usr/include/SDL2/SDL.h"
 #include <SDL2/SDL.h>
 #include <iostream>
+#include <string>
 // #include "/usr/include/SDL2/SDL_image.h"
 // #include "/usr/include/SDL2/SDL_mixer.h"
 // #include "/usr/include/SDL2/SDL_ttf.h"
+
+class textureRect{
+public:
+    textureRect(SDL_Renderer*& renderer, std::string filepath){
+        SDL_Surface* surface = SDL_LoadBMP(filepath.c_str());
+        m_texture = SDL_CreateTextureFromSurface(renderer, surface);
+        SDL_FreeSurface(surface);
+    }
+    ~textureRect(){
+        SDL_DestroyTexture(m_texture);
+    }
+    void setRectProperties(int x, int y, int w, int h){
+        m_rectangle.x = x;
+        m_rectangle.y = y;
+        m_rectangle.w = w;
+        m_rectangle.h = h;
+    }
+    void Update(){
+
+    }
+    void Render(SDL_Renderer*& renderer){
+        SDL_RenderCopy(renderer,m_texture,NULL,&m_rectangle);
+    }
+private:
+    SDL_Rect m_rectangle;
+    SDL_Texture* m_texture;
+};
 
 const int SCREEN_WIDTH = 640;
 const int SCREEN_HEIGHT = 480;
@@ -21,8 +49,6 @@ void SetPixel(SDL_Surface *surface, int x, int y, uint8_t r, uint8_t g, uint8_t 
 int main(int argc, char *argv[]){
 
     SDL_Window *window = NULL;
-
-    SDL_Surface *screen;
 
     SDL_Init(SDL_INIT_VIDEO);
 
@@ -42,24 +68,7 @@ int main(int argc, char *argv[]){
         printf("Cannot open window: %s\n", SDL_GetError());
     };
 
-    SDL_Surface * surface = SDL_LoadBMP("logo.bmp");
-    SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, surface);
-
-    SDL_FreeSurface(surface);
-
-    // SDL_Delay(3000);
-    SDL_Rect rectangle;
-    rectangle.x = 50;
-    rectangle.y = 50;
-    rectangle.w = 250;
-    rectangle.h = 150;
-
-    SDL_Rect rectangle2;
-    rectangle2.x = 50;
-    rectangle2.y = 50;
-    rectangle2.w = 250;
-    rectangle2.h = 150;
-
+    textureRect rect(renderer, "logo.bmp");
 
     bool gameIsRunning = true;
     while(gameIsRunning){
@@ -70,25 +79,21 @@ int main(int argc, char *argv[]){
             if(event.type == SDL_QUIT){
                 gameIsRunning=false;
             }
-            if(event.type == SDL_MOUSEMOTION){
-                rectangle2.x = event.motion.x;
-                rectangle2.y = event.motion.y;
-            }
         }
         SDL_SetRenderDrawColor(renderer, 255, 255, 255, SDL_ALPHA_OPAQUE);
         SDL_RenderClear(renderer);
 
         SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
         SDL_RenderDrawLine(renderer, 5, 5, 100, 120);
+        SDL_RenderClear(renderer);
 
-        // SDL_RenderDrawRect(renderer, &rectangle);
-        SDL_RenderCopy(renderer, texture, NULL, &rectangle);
-        SDL_RenderCopy(renderer, texture, NULL, &rectangle2);
+        rect.setRectProperties(50,50,150,150);
+        rect.Render(renderer);
 
         SDL_RenderPresent(renderer);
     }
 
-    SDL_DestroyTexture(texture);
+    // SDL_DestroyTexture(texture);
 
     SDL_DestroyWindow(window);
 
