@@ -1,6 +1,6 @@
 # Prerequisites
 *.d
-gcm.cache
+build
 
 # Compiled Object files
 *.slo
