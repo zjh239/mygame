@@ -1,6 +1,7 @@
 # Prerequisites
 *.d
 build
+resources
 
 # Compiled Object files
 *.slo

@@ -2,9 +2,9 @@
 // g++ -std=c++20 -fmodules-ts -x c++-system-header iostream
 // g++ -std=c++20 -fmodules-ts cpp20.cpp -lSDL2
 
-import <iostream>;
-import <unordered_map>;
-import <SDL2/SDL.h>;
+#include <iostream>
+#include <unordered_map>
+#include <SDL3/SDL.h>
 
 import draw;
 
@@ -21,21 +21,19 @@ int main(int argc, char *argv[]){
 
     window = SDL_CreateWindow(
         "Test Title",
-        SDL_WINDOWPOS_UNDEFINED,
-        SDL_WINDOWPOS_UNDEFINED,
         SCREEN_WIDTH,
         SCREEN_HEIGHT,
-        SDL_WINDOW_SHOWN
+        SDL_WINDOW_VULKAN
     );
 
     SDL_Renderer* renderer = nullptr;
-    renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
+    renderer = SDL_CreateRenderer(window, NULL); //-1, SDL_RENDERER_ACCELERATED);
 
     if (window == NULL){
         printf("Cannot open window: %s\n", SDL_GetError());
     };
 
-    textureRect rec(renderer, "logo.bmp");
+    textureRect rec(renderer, "../resources/logo.bmp");
 
     bool gameIsRunning = 1;
     while(gameIsRunning){
@@ -43,7 +41,7 @@ int main(int argc, char *argv[]){
 
         while(SDL_PollEvent(&event)){
 
-            if(event.type == SDL_QUIT){
+            if(event.type == SDL_EVENT_QUIT){
                 gameIsRunning = 0;
             }
 
