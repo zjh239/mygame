@@ -1,8 +1,6 @@
 cmake_minimum_required(VERSION 3.29)
 
 project(sdl3test
-    # VERSION 0.3
-    # DESCRIPTION "Polikit: Polyhedral analyzing toolkits."
     LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
@@ -12,15 +10,14 @@ set(CMAKE_CXX_SCAN_FOR_MODULES ON)
 
 #
 file(GLOB SRC
-     "*.cxx"
+     "src/*.cxx"
 )
 
 find_package(SDL3 REQUIRED CONFIG)
-# target_link_libraries(my_app PRIVATE SDL3::SDL3)
+find_package(SDL3_image REQUIRED CONFIG)
 
 add_executable(my_app)
 
-# first compile the modules
 target_sources(my_app
     PRIVATE
         FILE_SET modules TYPE CXX_MODULES FILES
@@ -28,6 +25,6 @@ target_sources(my_app
 )
 
 add_compile_options(-lsdl3)
-# then compile the excutable file
-target_link_libraries(my_app PRIVATE SDL3::SDL3)
-target_sources(my_app PRIVATE main.cpp)
+
+target_link_libraries(my_app PRIVATE SDL3::SDL3 SDL3_image::SDL3_image)
+target_sources(my_app PRIVATE src/main.cpp)

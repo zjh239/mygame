@@ -8,12 +8,12 @@
 
 import draw;
 
-const int SCREEN_WIDTH = 560;
-const int SCREEN_HEIGHT = 600;
+const int SCREEN_WIDTH = 1200;
+const int SCREEN_HEIGHT = 900;
 
 int main(int argc, char *argv[]){
 
-    std::cout<<"Compile !!!"<<std::endl;
+    std::cout<<"Change something"<<std::endl;
 
     SDL_Window *window = NULL;
 
@@ -33,7 +33,7 @@ int main(int argc, char *argv[]){
         printf("Cannot open window: %s\n", SDL_GetError());
     };
 
-    textureRect rec(renderer, "../resources/logo.bmp");
+    TextureRectangle rec(renderer, "../resources/houses/housng1d_00051.png");
 
     bool gameIsRunning = 1;
     while(gameIsRunning){
@@ -48,8 +48,8 @@ int main(int argc, char *argv[]){
             SDL_SetRenderDrawColor(renderer, 0,0,0, SDL_ALPHA_OPAQUE);
             SDL_RenderClear(renderer);
 
-            rec.setRectProperties(50,50,250,250);
-            rec.Render(renderer);
+            rec.set_properties(50,50,250,250);
+            rec.render(renderer);
 
             SDL_RenderPresent(renderer);
         }

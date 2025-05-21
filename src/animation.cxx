@@ -1,20 +1,21 @@
+// animation.cxx
 module;
 
 #include <string>
 #include <SDL3/SDL.h>
 
-import resourceManager;
+import resource_manager;
 
 export module animation;
 
-export class animation{
+export class Animation{
 public:
-    animation(SDL_Renderer*& renderer, std::string filepath){
-        SDL_Surface* retrieveSurface = resMgr::getInstance().getSurface(filepath);
-        m_texture = SDL_CreateTextureFromSurface(renderer, retrieveSurface);
+    Animation(SDL_Renderer*& renderer, std::string filepath){
+        SDL_Surface* retrieve_surface = ResourceManager::get_instance().get_surface(filepath);
+        m_texture = SDL_CreateTextureFromSurface(renderer, retrieve_surface);
     };
 
-    ~animation(){
+    ~Animation(){
         SDL_DestroyTexture(m_texture);
     };
 
@@ -25,7 +26,7 @@ public:
         m_rect.h = h;
     };
 
-    void playFrame(int x, int y, int w, int h, int frame){
+    void play_frame(int x, int y, int w, int h, int frame){
         m_src.x = x+w*frame;
         m_src.y = y;
         m_src.w = w;

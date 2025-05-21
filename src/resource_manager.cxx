@@ -3,43 +3,42 @@ module;
 #include <string>
 #include <iostream>
 #include <SDL3/SDL.h>
+#include <SDL3_image/SDL_image.h>
 #include <unordered_map>
 
-export module resourceManager;
+export module resource_manager;
 
-export class resMgr{
+export class ResourceManager{
 public:
-    static resMgr& getInstance(){
-        static resMgr* s_instance = new resMgr;
+    static ResourceManager& get_instance(){
+        static ResourceManager* s_instance = new ResourceManager;
         return *s_instance;
     };
 
-    SDL_Surface* getSurface(std::string filepath){
+     auto get_surface(std::string filepath) -> SDL_Surface* {
         auto search{m_surface.find(filepath)};
         if(search != m_surface.end()){
             return search->second;
-            // return m_surface[filepath];
         }else{
-            SDL_Surface* surface = SDL_LoadBMP(filepath.c_str());
+            SDL_Surface* surface = IMG_Load(filepath.c_str());
             m_surface.insert(std::make_pair(filepath, surface));
             std::cout<<"Image loaded: "<<filepath.c_str()<<std::endl;
             return surface;
-            // return m_surface[filepath];
         }
 
         return nullptr;
     };
 
 private:
-    resMgr(){
+    ResourceManager(){
 
     };
 
-    resMgr(resMgr const&){
+    ResourceManager(ResourceManager const&){
 
     };
 
-    resMgr operator = (resMgr const& rhs){
+    ResourceManager operator= (ResourceManager const& rhs){
         return *this;
     };
 
