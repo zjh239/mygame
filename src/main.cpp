@@ -7,6 +7,7 @@
 #include <SDL3/SDL.h>
 
 import draw;
+import benchmark;
 
 const int SCREEN_WIDTH = 1200;
 const int SCREEN_HEIGHT = 900;
@@ -26,16 +27,26 @@ int main(int argc, char *argv[]){
         SDL_WINDOW_VULKAN
     );
 
+    int count = SDL_GetNumRenderDrivers();
+    for (int i = 0; i < count; ++i) {
+        const char* name = SDL_GetRenderDriver(i);
+        SDL_Log("Render driver[%d]: %s", i, name);
+    }
+
     SDL_Renderer* renderer = nullptr;
-    renderer = SDL_CreateRenderer(window, NULL); //-1, SDL_RENDERER_ACCELERATED);
+    renderer = SDL_CreateRenderer(window, NULL);//"gpu");
 
     if (window == NULL){
         printf("Cannot open window: %s\n", SDL_GetError());
     };
 
-    TextureRectangle rec(renderer, "../resources/houses/housng1d_00051.png");
+    TextureRectangle rec(renderer, "../resources/academy/academy_00001.png");
+    TextureRectangle rec2(renderer, "../resources/academy/academy_00002.png");
 
+    Performance bench;
     bool gameIsRunning = 1;
+
+    std::cout << "Using renderer: " << SDL_GetRendererName(renderer) <<std::endl;
     while(gameIsRunning){
         SDL_Event event;
 
@@ -45,15 +56,20 @@ int main(int argc, char *argv[]){
                 gameIsRunning = 0;
             }
 
-            SDL_SetRenderDrawColor(renderer, 0,0,0, SDL_ALPHA_OPAQUE);
-            SDL_RenderClear(renderer);
-
-            rec.set_properties(50,50,250,250);
-            rec.render(renderer);
-
-            SDL_RenderPresent(renderer);
         }
+        
+        SDL_SetRenderDrawColor(renderer, 0,0,0, SDL_ALPHA_OPAQUE);
+        SDL_RenderClear(renderer);
 
+        rec.set_properties(50,50,500,300);
+        rec.render(renderer);
+        rec2.set_properties(600, 100, 400, 400);
+        rec2.render(renderer);
+
+        SDL_RenderPresent(renderer);
+
+        bench.IncreaseFrameCount();
+        bench.PrintEverySecond();
     }
 
     SDL_DestroyWindow(window);
