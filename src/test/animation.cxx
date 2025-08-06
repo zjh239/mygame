@@ -33,12 +33,16 @@ public:
         m_src.h = h;
     };
 
-    void update();
+    void update(){
 
-    void render(SDL_Renderer*& renderer);
+    };
+
+    void render(SDL_Renderer*& renderer){
+        SDL_RenderTexture(renderer, m_texture, NULL, &m_rect);
+    };
 
 private:
     SDL_Rect m_src;
-    SDL_Rect m_rect;
+    SDL_FRect m_rect;
     SDL_Texture* m_texture;
 };
