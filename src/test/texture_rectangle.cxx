@@ -12,9 +12,6 @@ export class TextureRectangle{
 public:
     TextureRectangle(SDL_Renderer*& renderer, std::string filepath){
         SDL_Surface* retrieveSurface = ResourceManager::get_instance().get_surface(filepath);
-
-        // SDL_Surface* retrieveSurface = SDL_LoadBMP(filepath.c_str());
-
         m_texture = SDL_CreateTextureFromSurface(renderer, retrieveSurface);
     };
 
