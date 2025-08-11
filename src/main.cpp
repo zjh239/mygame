@@ -8,10 +8,18 @@ import engine;
 
 int main(int argc, char *argv[]){
 
-    Engine engine;
-    engine.init();
-    while(engine.update());
-    engine.quit();
+    // Engine engine;
+    // engine.init();
+    // // while(engine.update());
+    // while(engine.isrunning){
+    //     engine.update();
+    // }
+    // engine.quit();
+
+    Game game;
+    game.init();
+    game.run();
+
     return 0;
 }
 
