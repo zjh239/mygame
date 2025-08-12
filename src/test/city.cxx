@@ -3,8 +3,7 @@ module;
 #include <SDL3_image/SDL_image.h>
 
 #include <list>
-#include <string>
-#include <format>
+#include <random>
 
 export module city;
 import scene;
@@ -19,18 +18,14 @@ public:
 
     void init(SDL_Renderer* renderer) override{
 
-        for (int i = 1; i <= 50; ++i) {
-            std::string path = std::format("../resources/fire/fire_00{:03d}.png", i);
-            SDL_Texture* tex = IMG_LoadTexture(renderer, path.c_str());
-            if (!tex) {
-                SDL_Log("Failed to load ", SDL_GetError());
-                break;
-            }
-            player.frames.push_back(tex);
-        }
+        std::random_device seed;
+        gen = std::mt19937(seed());
+        dis = std::uniform_real_distribution<float>(0.0f, 1.0f);
 
-        // player.texture = IMG_LoadTexture(renderer, "../resources/fire/fire_00001.png");
-        player.texture = player.frames.at(player.frame);
+        float r = dis(gen);
+
+        player.init(renderer);
+
         if(player.texture == nullptr){
             SDL_Log("Failed to create texture: %s", SDL_GetError());
         }
@@ -46,16 +41,23 @@ public:
         bullettemplate.w=40;
         bullettemplate.h=60;
 
+        enemytemplate.texture = IMG_LoadTexture(renderer, "../resources/fishingboat/fboat_00020.png");
+        enemytemplate.w=200;
+        enemytemplate.h=200;
+
     };
 
     void update() override{
         keyinput();
         bulletmove();
+        spawnenemy();
+        enemymove();
     };
 
     void render(SDL_Renderer* renderer) override{
 
         renderbullet(renderer);
+        renderenemy(renderer);
 
         SDL_FRect playerRect={player.pos.x, player.pos.y,
             static_cast<float>(player.w), static_cast<float>(player.h)};
@@ -132,9 +134,44 @@ public:
             SDL_RenderTexture(renderer, kk->texture, NULL, &a);
         }
     };
+
+    void spawnenemy(){
+        if (dis(gen) > 0.005f){return;}
+        Enemy* enemy= new Enemy(enemytemplate);
+        enemy->pos.x = dis(gen)*(SCREEN_WIDTH-enemy->w);
+        enemy->pos.y = 0;
+        enemy_list.push_back(enemy);
+    };
+
+    void enemymove(){
+        for(auto it=enemy_list.begin(); it!=enemy_list.end();){
+            auto kk = *it;
+            kk->pos.y += 3;
+            if(kk->pos.y > SCREEN_HEIGHT){
+                delete kk;
+                it = enemy_list.erase(it);
+                SDL_Log("Enemy removed.");
+            }else{
+                ++it;
+            }
+        }
+    };
+
+    void renderenemy(SDL_Renderer* renderer){
+        for(auto& kk:enemy_list){
+            SDL_FRect a={kk->pos.x, kk->pos.y,
+            static_cast<float>(kk->w), static_cast<float>(kk->h)};
+            SDL_RenderTexture(renderer, kk->texture, NULL, &a);
+        }
+    };
 private:
     Player player;
     PlayerBullet bullettemplate;
+    Enemy enemytemplate;
 
     std::list<PlayerBullet*> bullet_list;
+    std::list<Enemy*> enemy_list;
+
+    std::mt19937 gen;
+    std::uniform_real_distribution<float> dis;
 };
