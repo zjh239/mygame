@@ -8,6 +8,7 @@ export module engine;
 
 import animation;
 import time;
+import vars;
 
 export class Engine{;
 public:
@@ -50,8 +51,8 @@ public:
         SDL_RenderClear(main_renderer);
         SDL_RenderPresent(main_renderer);
 
-        lastTime = SDL_GetPerformanceCounter();
-        frequency = SDL_GetPerformanceFrequency();
+        // lastTime = SDL_GetPerformanceCounter();
+        // frequency = SDL_GetPerformanceFrequency();
 
     };
 
@@ -67,13 +68,7 @@ public:
         SDL_SetRenderDrawColor(main_renderer, 0,0,0, SDL_ALPHA_OPAQUE);
         SDL_RenderClear(main_renderer);
 
-        currentTime = SDL_GetPerformanceCounter();
-        float deltaTime = (currentTime - lastTime) / (float)frequency;
-        lastTime = currentTime;
 
-        if (deltaTime < 1.0f){
-            SDL_Delay((1.0f - deltaTime)*1000);
-        }
 
         // for(auto& tt: tex){
         //     tt.draw(50,50,500,300);
@@ -96,24 +91,13 @@ public:
 
     bool isrunning=true;
 
-    int getwindow_w(){ return SCREEN_WIDTH; };
-
-    int getwindow_h(){ return SCREEN_HEIGHT; };
-
 private:
 
     // Engine(const Engine&) = delete;
     // Engine& operator=(const Engine&)=delete;
 
-    int lastTime;
-    int currentTime;
-    int frequency;
-    const float FIXED_TIMESTEP = 1.0f / 60.0f;
-
     SDL_Window* main_window;
 
     SDL_Renderer* main_renderer;
 
-    const int SCREEN_WIDTH = 1800;
-    const int SCREEN_HEIGHT = 900;
 };

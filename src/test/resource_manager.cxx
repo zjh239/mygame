@@ -15,7 +15,7 @@ public:
         return *s_instance;
     };
 
-     auto get_surface(std::string filepath) -> SDL_Surface* {
+    auto get_surface(std::string filepath) -> SDL_Surface* {
         auto search{m_surface.find(filepath)};
         if(search != m_surface.end()){
             return search->second;

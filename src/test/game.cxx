@@ -20,12 +20,24 @@ public:
 
     void run(){
         while(m_isrunning){
+            lastTime = SDL_GetTicks();
+
             SDL_Event event;
             handleevent(&event);
 
-            // update();
+            update();
 
             render();
+
+            currentTime = SDL_GetTicks();
+            float deltaTime = currentTime - lastTime;
+
+            if (deltaTime < FIXED_TIMESTEP){
+                SDL_Delay(FIXED_TIMESTEP - deltaTime);
+                deltaTime = deltaTime / 1000.0f;
+            }else{
+                deltaTime = 1000.0f;
+            }
 
         };
     };
@@ -76,9 +88,6 @@ public:
         SDL_RenderPresent(m_engine->getrenderer());
     };
 
-    int getwindow_w(){ return m_engine->getwindow_w(); };
-
-    int getwindow_h(){ return m_engine->getwindow_h(); };
     // SDL_Window* getwindow(){return m_window;};
     // SDL_Renderer* getrenderer(){return m_renderer;};
 private:
@@ -86,6 +95,11 @@ private:
     bool m_isrunning = true;
     Scene* m_scene=nullptr;
     Engine* m_engine=nullptr;
+
+    int lastTime;
+    int currentTime;
+    int frequency;
+    const float FIXED_TIMESTEP = 1000.0f / 24.0f;
 
     // Game(const Game&) = delete;
     // Game& operator=(const Game&)=delete;
