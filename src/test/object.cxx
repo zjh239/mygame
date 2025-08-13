@@ -7,11 +7,20 @@ module;
 
 export module object;
 
-export struct Player{
+export struct Object{
     SDL_Texture* texture=nullptr;
     SDL_FPoint pos={0,0};
     int w=0;
     int h=0;
+
+    void render(SDL_Renderer* renderer){
+        SDL_FRect a={pos.x, pos.y,
+            static_cast<float>(w), static_cast<float>(h)};
+        SDL_RenderTexture(renderer, texture, NULL, &a);
+    };
+};
+
+export struct Player : Object{
 
     int frame=0;
     int lastshoottime=0;
@@ -28,21 +37,18 @@ export struct Player{
             }
             frames.push_back(tex);
         }
-
         texture = frames.at(frame);
     };
 };
 
-export struct PlayerBullet{
-    SDL_Texture* texture=nullptr;
-    SDL_FPoint pos={0,0};
-    int w=0;
-    int h=0;
+export struct PlayerBullet : Object{
 };
 
-export struct Enemy{
-    SDL_Texture* texture=nullptr;
-    SDL_FPoint pos={0,0};
-    int w=0;
-    int h=0;
+export struct Enemy : Object{
+    int lastshoottime=0;
+    const int cooldown=5000;
+};
+
+export struct EnemyBullet : Object{
+    SDL_FPoint vel={0,0};
 };

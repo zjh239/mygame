@@ -45,6 +45,10 @@ public:
         enemytemplate.w=200;
         enemytemplate.h=200;
 
+        enemybullettemplate.texture = IMG_LoadTexture(renderer, "../resources/gui/empire_panels_00025.png");
+        enemybullettemplate.w=40;
+        enemybullettemplate.h=60;
+
     };
 
     void update() override{
@@ -52,12 +56,14 @@ public:
         bulletmove();
         spawnenemy();
         enemymove();
+        enemybulletmove();
     };
 
     void render(SDL_Renderer* renderer) override{
 
         renderbullet(renderer);
         renderenemy(renderer);
+        renderenemybullet(renderer);
 
         SDL_FRect playerRect={player.pos.x, player.pos.y,
             static_cast<float>(player.w), static_cast<float>(player.h)};
@@ -69,8 +75,22 @@ public:
     };
 
     void clean() override{
+        for(auto& kk:bullet_list){
+            if(kk!=nullptr){delete kk;}
+        }
+        bullet_list.clear();
 
+        for(auto& kk:enemy_list){
+            if(kk!=nullptr){delete kk;}
+        }
+        enemy_list.clear();
+
+        for(auto& kk:enemybullet_list){
+            if(kk!=nullptr){delete kk;}
+        }
+        enemybullet_list.clear();
     };
+
     void handleevent(SDL_Event* event) override {
 
     };
@@ -129,14 +149,12 @@ public:
 
     void renderbullet(SDL_Renderer* renderer){
         for(auto& kk:bullet_list){
-            SDL_FRect a={kk->pos.x, kk->pos.y,
-            static_cast<float>(kk->w), static_cast<float>(kk->h)};
-            SDL_RenderTexture(renderer, kk->texture, NULL, &a);
+            kk->render(renderer);
         }
     };
 
     void spawnenemy(){
-        if (dis(gen) > 0.005f){return;}
+        if (dis(gen) > 0.01f){return;}
         Enemy* enemy= new Enemy(enemytemplate);
         enemy->pos.x = dis(gen)*(SCREEN_WIDTH-enemy->w);
         enemy->pos.y = 0;
@@ -144,6 +162,7 @@ public:
     };
 
     void enemymove(){
+        int c_time = SDL_GetTicks();
         for(auto it=enemy_list.begin(); it!=enemy_list.end();){
             auto kk = *it;
             kk->pos.y += 3;
@@ -152,25 +171,66 @@ public:
                 it = enemy_list.erase(it);
                 SDL_Log("Enemy removed.");
             }else{
+                if (c_time-kk->lastshoottime > kk->cooldown){
+                    enemyshoot(kk);
+                    kk->lastshoottime = c_time;
+                }
                 ++it;
             }
         }
     };
 
+    void enemyshoot(Enemy* enemy){
+        auto bullet = new EnemyBullet(enemybullettemplate);
+        bullet->pos.x = enemy->pos.x+enemy->w/2 - bullet->w/2;
+        bullet->pos.y = enemy->pos.y+enemy->h-bullet->h;
+        float distance = sqrt((player.pos.x - enemy->pos.x)*(player.pos.x - enemy->pos.x)
+        +(player.pos.y - enemy->pos.y)*(player.pos.y - enemy->pos.y));
+
+        bullet->vel.x = (player.pos.x - enemy->pos.x)/distance;
+        bullet->vel.y = (player.pos.y - enemy->pos.y)/distance;
+        enemybullet_list.push_back(bullet);
+    };
+
+    void enemybulletmove(){
+        for(auto it=enemybullet_list.begin(); it!=enemybullet_list.end();){
+            auto kk = *it;
+            kk->pos.x += 5*kk->vel.x;
+            kk->pos.y += 5*kk->vel.y;
+            if(kk->pos.x < -60 ||
+                kk->pos.x > SCREEN_WIDTH+60 ||
+                kk->pos.y < -60 ||
+                kk->pos.y > SCREEN_HEIGHT+60
+            ){
+                delete kk;
+                it = enemybullet_list.erase(it);
+                SDL_Log("Enemy bullet removed.");
+            }else{
+                ++it;
+            }
+        }
+    }
+
     void renderenemy(SDL_Renderer* renderer){
         for(auto& kk:enemy_list){
-            SDL_FRect a={kk->pos.x, kk->pos.y,
-            static_cast<float>(kk->w), static_cast<float>(kk->h)};
-            SDL_RenderTexture(renderer, kk->texture, NULL, &a);
+            kk->render(renderer);
         }
     };
+
+    void renderenemybullet(SDL_Renderer* renderer){
+        for(auto& kk:enemybullet_list){
+            kk->render(renderer);
+        }
+    }
 private:
     Player player;
     PlayerBullet bullettemplate;
     Enemy enemytemplate;
+    EnemyBullet enemybullettemplate;
 
     std::list<PlayerBullet*> bullet_list;
     std::list<Enemy*> enemy_list;
+    std::list<EnemyBullet*> enemybullet_list;
 
     std::mt19937 gen;
     std::uniform_real_distribution<float> dis;
