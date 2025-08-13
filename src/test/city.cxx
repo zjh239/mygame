@@ -52,7 +52,11 @@ public:
     };
 
     void update() override{
-        keyinput();
+
+        if(player.health < 0){isdead=true;SDL_Log("You die!")}
+        if(!isdead){
+            keyinput();
+        }
         bulletmove();
         spawnenemy();
         enemymove();
@@ -60,17 +64,16 @@ public:
     };
 
     void render(SDL_Renderer* renderer) override{
-
         renderbullet(renderer);
         renderenemy(renderer);
         renderenemybullet(renderer);
 
-        SDL_FRect playerRect={player.pos.x, player.pos.y,
-            static_cast<float>(player.w), static_cast<float>(player.h)};
-        SDL_RenderTexture(renderer, player.texture, NULL, &playerRect);
+        if(!isdead){
+            player.render(renderer);
+            player.frame = (player.frame < 49) ? player.frame + 1 : 0;
+            player.texture = player.frames.at(player.frame);
+        }
 
-        player.frame = (player.frame < 49) ? player.frame + 1 : 0;
-        player.texture = player.frames.at(player.frame);
 
     };
 
@@ -96,18 +99,19 @@ public:
     };
 
     void keyinput(){
+
         auto keystate = SDL_GetKeyboardState(NULL);
         if(keystate[SDL_SCANCODE_W]){
-            player.pos.y -=1;
+            player.pos.y -=player.speed;
         }
         if(keystate[SDL_SCANCODE_S]){
-            player.pos.y +=1;
+            player.pos.y +=player.speed;
         }
         if(keystate[SDL_SCANCODE_A]){
-            player.pos.x -=1;
+            player.pos.x -=player.speed;
         }
         if(keystate[SDL_SCANCODE_D]){
-            player.pos.x +=1;
+            player.pos.x +=player.speed;
         }
 
         if(player.pos.x<0){player.pos.x=0;}
@@ -125,15 +129,13 @@ public:
     };
 
     void playershoot(){
-        auto bullet = new PlayerBullet(bullettemplate);
+        auto bullet = new Bullet(bullettemplate);
         bullet->pos.x = player.pos.x+player.w/2 - bullet->w/2;
         bullet->pos.y = player.pos.y;
         bullet_list.push_back(bullet);
-
     };
 
     void bulletmove(){
-
         for(auto it=bullet_list.begin(); it!=bullet_list.end();){
             auto kk = *it;
             kk->pos.y -= 5;
@@ -141,10 +143,24 @@ public:
                 delete kk;
                 it = bullet_list.erase(it);
                 SDL_Log("Bullet removed.");
+            }else if(bullethit(kk)){
+                delete kk;
+                it = bullet_list.erase(it);
+                SDL_Log("Bullet hit.");
             }else{
                 ++it;
             }
         }
+    };
+
+    bool bullethit(Bullet* bullet){
+        for (auto& ee:enemy_list){
+            if(SDL_HasRectIntersectionFloat(&ee->rect, &bullet->rect)){
+                ee->health -= bullet->damage;
+                return true;
+            };
+        }
+        return false;
     };
 
     void renderbullet(SDL_Renderer* renderer){
@@ -170,8 +186,17 @@ public:
                 delete kk;
                 it = enemy_list.erase(it);
                 SDL_Log("Enemy removed.");
+            }else if(kk->health<0){
+                delete kk;
+                it = enemy_list.erase(it);
+                SDL_Log("Enemy killed.");
+            }else if(!isdead && SDL_HasRectIntersectionFloat(&kk->rect, &player.rect)){
+                player.health -= 1;
+                delete kk;
+                it = enemy_list.erase(it);
+                SDL_Log("Enemy crashed.");
             }else{
-                if (c_time-kk->lastshoottime > kk->cooldown){
+                if (!isdead && c_time-kk->lastshoottime > kk->cooldown){
                     enemyshoot(kk);
                     kk->lastshoottime = c_time;
                 }
@@ -205,6 +230,11 @@ public:
                 delete kk;
                 it = enemybullet_list.erase(it);
                 SDL_Log("Enemy bullet removed.");
+            }else if(!isdead && SDL_HasRectIntersectionFloat(&kk->rect, &player.rect)){
+                player.health -= kk->damage;
+                delete kk;
+                it = enemybullet_list.erase(it);
+                SDL_Log("Enemy bullet hit.");
             }else{
                 ++it;
             }
@@ -224,11 +254,13 @@ public:
     }
 private:
     Player player;
-    PlayerBullet bullettemplate;
+    Bullet bullettemplate;
     Enemy enemytemplate;
     EnemyBullet enemybullettemplate;
 
-    std::list<PlayerBullet*> bullet_list;
+    bool isdead=false;
+
+    std::list<Bullet*> bullet_list;
     std::list<Enemy*> enemy_list;
     std::list<EnemyBullet*> enemybullet_list;
 

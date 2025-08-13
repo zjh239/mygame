@@ -13,15 +13,18 @@ export struct Object{
     int w=0;
     int h=0;
 
+    SDL_FRect rect;
+
     void render(SDL_Renderer* renderer){
-        SDL_FRect a={pos.x, pos.y,
+        rect={pos.x, pos.y,
             static_cast<float>(w), static_cast<float>(h)};
-        SDL_RenderTexture(renderer, texture, NULL, &a);
+        SDL_RenderTexture(renderer, texture, NULL, &rect);
     };
 };
 
 export struct Player : Object{
-
+    int health=4;
+    int speed=20;
     int frame=0;
     int lastshoottime=0;
     const int cooldown=500;
@@ -41,14 +44,16 @@ export struct Player : Object{
     };
 };
 
-export struct PlayerBullet : Object{
+export struct Bullet : Object{
+    int damage=1;
 };
 
 export struct Enemy : Object{
+    int health=1;
     int lastshoottime=0;
     const int cooldown=5000;
 };
 
-export struct EnemyBullet : Object{
+export struct EnemyBullet : Bullet{
     SDL_FPoint vel={0,0};
 };
