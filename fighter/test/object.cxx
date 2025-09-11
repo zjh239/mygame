@@ -57,3 +57,22 @@ export struct Enemy : Object{
 export struct EnemyBullet : Bullet{
     SDL_FPoint vel={0,0};
 };
+
+struct Live{
+    size_t health=0;
+};
+
+struct Movable{
+    float pos = {0.0, 0.0};
+    size_t speed=0;
+};
+
+struct Texture{
+    SDL_Texture* texture=nullptr;
+    SDL_FRect rect;
+};
+
+struct Player: public Entity{
+    Live live;
+
+}

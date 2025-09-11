@@ -4,16 +4,27 @@ module;
 
 #include <list>
 #include <random>
+#include <typeinfo>
 
 export module city;
 import scene;
 import object;
 import vars;
 import animation;
+import scenebus;
 
 export class City: public Scene{
 public:
-    City()=default;
+    // City()=default;
+    City(EventBus& bus) : m_bus(bus) {
+        // Scene B registers its callback function with the bus.
+        // It tells the bus to call `initialize()` when a StartGameEvent is published.
+        m_bus.subscribe<StartGameEvent>([this]() {
+            // this->init();
+
+        });
+    }
+
     virtual ~City()=default;
 
     void init(SDL_Renderer* renderer) override{
@@ -53,7 +64,7 @@ public:
 
     void update() override{
 
-        if(player.health < 0){isdead=true;SDL_Log("You die!")}
+        if(player.health < 0){isdead=true;SDL_Log("You die!");}
         if(!isdead){
             keyinput();
         }
@@ -64,6 +75,10 @@ public:
     };
 
     void render(SDL_Renderer* renderer) override{
+
+        // RenderEvent test;
+        // renderbus.publish(test);
+
         renderbullet(renderer);
         renderenemy(renderer);
         renderenemybullet(renderer);
@@ -253,6 +268,8 @@ public:
         }
     }
 private:
+    EventBus& m_bus;
+
     Player player;
     Bullet bullettemplate;
     Enemy enemytemplate;
