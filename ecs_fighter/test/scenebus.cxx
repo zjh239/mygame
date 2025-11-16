@@ -4,17 +4,16 @@ module;
 #include <vector>
 #include <map>
 #include <functional>
+#include <typeinfo>
 
-export module scenenbus;
+export module scenebus;
 // Base class for all events
-export namespace engine{
-
-struct Event {};
+export struct Event {};
 
 // A specific event type
-struct StartGameEvent : Event {};
+export struct StartGameEvent : Event {};
 
-class EventBus {
+export class EventBus {
 public:
     // Subscriber registers a callback function for a specific event type.
     template <typename T>
@@ -39,5 +38,4 @@ public:
 
 private:
     std::map<size_t, std::vector<std::function<void()>>> callbacks;
-};
 };

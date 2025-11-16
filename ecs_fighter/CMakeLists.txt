@@ -3,10 +3,9 @@ cmake_minimum_required(VERSION 3.29)
 project(sdl3test
     LANGUAGES CXX)
 #
-file(GLOB COMPONENT "ccc/*.cxx")
-file(GLOB SYSTEM "sss/*.cxx")
-file(GLOB ENGINE "engine/*.cxx")
-file(GLOB SCENE "scene/*.cxx")
+file(GLOB TEST "test/*.cxx")
+file(GLOB SYSTEMS "sys/*.cxx")
+file(GLOB COMPONENTS "comps/*.cxx")
 
 find_package(SDL3 REQUIRED CONFIG)
 find_package(SDL3_image REQUIRED CONFIG)
@@ -18,7 +17,9 @@ add_executable(my_app)
 target_sources(my_app
     PRIVATE
         FILE_SET modules TYPE CXX_MODULES FILES
-      ${SYSTEM} ${COMPONENT} ${ENGINE} ${SCENE}
+            ${TEST}
+            ${SYSTEMS}
+            ${COMPONENTS}
 )
 
 add_compile_options(-lsdl3)

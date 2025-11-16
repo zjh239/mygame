@@ -2,6 +2,7 @@
 *.d
 build
 resources
+.xmake
 
 # Compiled Object files
 *.slo

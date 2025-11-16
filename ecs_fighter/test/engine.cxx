@@ -6,6 +6,10 @@ module;
 
 export module engine;
 
+import animation;
+import time;
+import vars;
+
 export class Engine{;
 public:
     Engine(){
@@ -15,7 +19,8 @@ public:
         std::cout<<"Game engine deconstructed."<<std::endl;
     };
 
-    static void init(){
+    void init(){
+
 
         SDL_Init(SDL_INIT_VIDEO);
 
@@ -45,6 +50,10 @@ public:
         SDL_SetRenderDrawColor(main_renderer, 0,0,0, SDL_ALPHA_OPAQUE);
         SDL_RenderClear(main_renderer);
         SDL_RenderPresent(main_renderer);
+
+        // lastTime = SDL_GetPerformanceCounter();
+        // frequency = SDL_GetPerformanceFrequency();
+
     };
 
     void update(){
@@ -58,6 +67,13 @@ public:
 
         SDL_SetRenderDrawColor(main_renderer, 0,0,0, SDL_ALPHA_OPAQUE);
         SDL_RenderClear(main_renderer);
+
+
+
+        // for(auto& tt: tex){
+        //     tt.draw(50,50,500,300);
+        //     tt.render(main_renderer);
+        // }
 
         SDL_RenderPresent(main_renderer);
         // return true;
