@@ -4,8 +4,6 @@ project(sdl3test
     LANGUAGES CXX)
 #
 file(GLOB TEST "test/*.cxx")
-file(GLOB SYSTEMS "sys/*.cxx")
-file(GLOB COMPONENTS "comps/*.cxx")
 
 find_package(SDL3 REQUIRED CONFIG)
 find_package(SDL3_image REQUIRED CONFIG)
@@ -18,8 +16,6 @@ target_sources(my_app
     PRIVATE
         FILE_SET modules TYPE CXX_MODULES FILES
             ${TEST}
-            ${SYSTEMS}
-            ${COMPONENTS}
 )
 
 add_compile_options(-lsdl3)

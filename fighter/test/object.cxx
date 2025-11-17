@@ -1,6 +1,7 @@
 module;
 #include <SDL3/SDL.h>
 #include <SDL3_image/SDL_image.h>
+
 #include <string>
 #include <format>
 #include <vector>
@@ -63,7 +64,7 @@ struct Live{
 };
 
 struct Movable{
-    float pos = {0.0, 0.0};
+    SDL_FPoint pos = {0.0, 0.0};
     size_t speed=0;
 };
 
@@ -71,8 +72,3 @@ struct Texture{
     SDL_Texture* texture=nullptr;
     SDL_FRect rect;
 };
-
-struct Player: public Entity{
-    Live live;
-
-}

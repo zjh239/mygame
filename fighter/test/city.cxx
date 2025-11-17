@@ -11,19 +11,11 @@ import scene;
 import object;
 import vars;
 import animation;
-import scenebus;
 
 export class City: public Scene{
 public:
     // City()=default;
-    City(EventBus& bus) : m_bus(bus) {
-        // Scene B registers its callback function with the bus.
-        // It tells the bus to call `initialize()` when a StartGameEvent is published.
-        m_bus.subscribe<StartGameEvent>([this]() {
-            // this->init();
-
-        });
-    }
+    City() {};
 
     virtual ~City()=default;
 
@@ -268,8 +260,6 @@ public:
         }
     }
 private:
-    EventBus& m_bus;
-
     Player player;
     Bullet bullettemplate;
     Enemy enemytemplate;

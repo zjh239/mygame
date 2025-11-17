@@ -1,103 +1,105 @@
-//
 module;
-#include <SDL3/SDL.h>
-#include <SDL3/SDL_main.h>
-#include <spdlog/spdlog.h>
 
-#include <memory>
-#include <string>
+#include <SDL3/SDL.h>
+#include <iostream>
+#include <SDL3_image/SDL_image.h>
+
 export module game;
 
-import object;
-// import main_scene;
+import city;
+import scene;
+import engine;
 
-export class Game : public std::enable_shared_from_this<Game> {
-    Game(){}
+export class Game{
 
-    Game(const Game&) = delete;
-    Game& operator=(const Game&) = delete;
+    bool isrunning_ = true;
+    Scene* scene_=nullptr;
+    Engine* engine_=nullptr;
 
-    SDL_Window* window_;
-    SDL_Renderer* renderer_;
+    int lastTime;
+    int currentTime;
+    int frequency;
+    const float FIXED_TIMESTEP = 1000.0f / 24.0f;
 
-    bool is_running_ = true;
+    // Game(const Game&) = delete;
+    // Game& operator=(const Game&)=delete;
 
 public:
-    static Game& GetInstance(){
-        static Game instance;
-        return instance;
-    };
+
+    Game(){};
+    ~Game(){};
 
     void run(){
-        while(is_running_){
-            // lastTime = SDL_GetTicks();
-            // SDL_Event event;
-            handleEvent();
-            update(0.0f);
+        while(isrunning_){
+            lastTime = SDL_GetTicks();
+
+            SDL_Event event;
+            handleevent(&event);
+
+            update();
+
             render();
 
-            // currentTime = SDL_GetTicks();
-            // float deltaTime = currentTime - lastTime;
-            //
-            // if (deltaTime < FIXED_TIMESTEP){
-            //     SDL_Delay(FIXED_TIMESTEP - deltaTime);
-            //     deltaTime = deltaTime / 1000.0f;
-            // }else{
-            //     deltaTime = 1000.0f;
-            // }
+            currentTime = SDL_GetTicks();
+            float deltaTime = currentTime - lastTime;
+
+            if (deltaTime < FIXED_TIMESTEP){
+                SDL_Delay(FIXED_TIMESTEP - deltaTime);
+                deltaTime = deltaTime / 1000.0f;
+            }else{
+                deltaTime = 1000.0f;
+            }
 
         };
-
     };
 
     void init(){
-        SDL_Init(SDL_INIT_VIDEO);
-        int count = SDL_GetNumRenderDrivers();
-        for (int i = 0; i < count; ++i) {
-            const char* name = SDL_GetRenderDriver(i);
-            SDL_Log("Render driver[%d]: %s", i, name);
-        }
-        int screen_w = 800;
-        int screen_h = 600;
-        SDL_CreateWindowAndRenderer("Test Title", screen_w, screen_h, SDL_WINDOW_RESIZABLE, &window_, &renderer_);
-        if (!window_ || !renderer_) {
-            SDL_Log("Failed to create window or renderer: %s", SDL_GetError());
-            return;
-        }
+        engine_=new Engine;
 
-        SDL_SetRenderLogicalPresentation(renderer_, screen_w, screen_h, SDL_LOGICAL_PRESENTATION_LETTERBOX);
-
-        SDL_RenderClear(renderer_);
-        SDL_RenderPresent(renderer_);
-    };
-
-    void handleEvent(){
-        SDL_Event event;
-        while(SDL_PollEvent(&event)){
-            switch(event.type){
-                case SDL_EVENT_QUIT:
-                    is_running_=false;
-                    spdlog::info("Quiting signal detected.");
-                    break;
-                default:
-                    break;
-            }
-        }
-    };
-
-    void update(float dt){
-
-    };
-
-    void render(){
+        engine_->init();
+        scene_ = new City;
+        scene_->init(engine_->getrenderer());
 
     };
 
     void clean(){
-        spdlog::info("Game engine deconstructed in quiting.");
-        SDL_DestroyRenderer(renderer_);
-        SDL_DestroyWindow(window_);
-        SDL_Quit();
+        engine_->quit();
     };
 
+    void changescene(Scene* scene){
+        if (scene_ != nullptr){
+            scene_->clean();
+            delete scene_;
+        }
+        scene_ = scene;
+        scene_->init(engine_->getrenderer());
+    };
+
+    void handleevent(SDL_Event* event){
+
+        while(SDL_PollEvent(event)){
+            if(event->type == SDL_EVENT_QUIT){
+                isrunning_=false;
+                return;
+            }
+
+            scene_->handleevent(event);
+        }
+    };
+
+    void update(){
+        scene_->update();
+    };
+
+    void render(){
+        SDL_RenderClear(engine_->getrenderer());
+
+        scene_->render(engine_->getrenderer());
+
+        SDL_RenderPresent(engine_->getrenderer());
+    };
+
+    // SDL_Window* getwindow(){return m_window;};
+    // SDL_Renderer* getrenderer(){return m_renderer;};
+    
 };

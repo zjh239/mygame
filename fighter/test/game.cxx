@@ -11,15 +11,26 @@ import scene;
 import engine;
 
 export class Game{
+
+    bool isrunning_ = true;
+    Scene* scene_=nullptr;
+    Engine* engine_=nullptr;
+
+    int lastTime;
+    int currentTime;
+    int frequency;
+    const float FIXED_TIMESTEP = 1000.0f / 24.0f;
+
+    // Game(const Game&) = delete;
+    // Game& operator=(const Game&)=delete;
+
 public:
 
     Game(){};
-    ~Game(){
-        clean();
-    };
+    ~Game(){};
 
     void run(){
-        while(m_isrunning){
+        while(isrunning_){
             lastTime = SDL_GetTicks();
 
             SDL_Event event;
@@ -43,65 +54,52 @@ public:
     };
 
     void init(){
-        m_engine=new Engine;
+        engine_=new Engine;
 
-        m_engine->init();
-        m_scene = new City;
-        m_scene->init(m_engine->getrenderer());
+        engine_->init();
+        scene_ = new City;
+        scene_->init(engine_->getrenderer());
 
     };
 
     void clean(){
-        m_engine->quit();
+        engine_->quit();
     };
 
     void changescene(Scene* scene){
-        if (m_scene != nullptr){
-            m_scene->clean();
-            delete m_scene;
+        if (scene_ != nullptr){
+            scene_->clean();
+            delete scene_;
         }
-        m_scene = scene;
-        m_scene->init(m_engine->getrenderer());
+        scene_ = scene;
+        scene_->init(engine_->getrenderer());
     };
 
     void handleevent(SDL_Event* event){
 
         while(SDL_PollEvent(event)){
             if(event->type == SDL_EVENT_QUIT){
-                m_isrunning=false;
+                isrunning_=false;
                 return;
             }
 
-            m_scene->handleevent(event);
+            scene_->handleevent(event);
         }
     };
 
     void update(){
-        m_scene->update();
+        scene_->update();
     };
 
     void render(){
-        SDL_RenderClear(m_engine->getrenderer());
+        SDL_RenderClear(engine_->getrenderer());
 
-        m_scene->render(m_engine->getrenderer());
+        scene_->render(engine_->getrenderer());
 
-        SDL_RenderPresent(m_engine->getrenderer());
+        SDL_RenderPresent(engine_->getrenderer());
     };
 
     // SDL_Window* getwindow(){return m_window;};
     // SDL_Renderer* getrenderer(){return m_renderer;};
-private:
-
-    bool m_isrunning = true;
-    Scene* m_scene=nullptr;
-    Engine* m_engine=nullptr;
-
-    int lastTime;
-    int currentTime;
-    int frequency;
-    const float FIXED_TIMESTEP = 1000.0f / 24.0f;
-
-    // Game(const Game&) = delete;
-    // Game& operator=(const Game&)=delete;
-
+    
 };

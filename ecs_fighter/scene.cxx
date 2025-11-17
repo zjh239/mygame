@@ -1,27 +1,16 @@
-//
 module;
 #include <SDL3/SDL.h>
-
-#include <memory>
-#include <vector>
 export module scene;
 
-import object;
-
-class Game;
-
-export class Scene: public Object{
-    int camera_x_ = 1;
-    int camera_y_ = 1;
-
+export class Scene{
 public:
-    Scene(std::shared_ptr<Game> game_owner): Object(game_owner){};
+    Scene(){};
     virtual ~Scene()=default;
 
-    virtual void init() override {};
-    virtual void update(float dt) override {};
-    virtual void render() override {};
-    virtual void clean() override {};
-    virtual void handleevent() override {};
+    virtual void init(SDL_Renderer* renderer) = 0;
+    virtual void update() = 0;
+    virtual void render(SDL_Renderer* renderer) = 0;
+    virtual void clean() = 0;
+    virtual void handleevent(SDL_Event* event) = 0;
 
 };
