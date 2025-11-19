@@ -4,6 +4,8 @@ module;
 #include <iostream>
 #include <SDL3_image/SDL_image.h>
 
+#include "field.hpp"
+
 export module game;
 
 import city;
@@ -57,7 +59,7 @@ public:
         engine_=new Engine;
 
         engine_->init();
-        scene_ = new City;
+        scene_ = new Field;
         scene_->init(engine_->getrenderer());
 
     };

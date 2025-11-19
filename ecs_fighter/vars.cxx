@@ -1,7 +1,7 @@
 export module vars;
 
 export{
-const int SCREEN_WIDTH=900;
-const int SCREEN_HEIGHT=1600;
+const int screen_w=900;
+const int screen_h=1600;
 }
 

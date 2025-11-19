@@ -3,6 +3,7 @@
 build
 resources
 .xmake
+.vscode
 
 # Compiled Object files
 *.slo

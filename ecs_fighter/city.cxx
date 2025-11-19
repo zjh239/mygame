@@ -163,6 +163,7 @@ public:
     bool bullethit(Bullet* bullet){
         for (auto& ee:enemy_list){
             if(SDL_HasRectIntersectionFloat(&ee->rect, &bullet->rect)){
+                // trigger event
                 ee->health -= bullet->damage;
                 return true;
             };
@@ -213,6 +214,12 @@ public:
     };
 
     void enemyshoot(Enemy* enemy){
+        // reg_.create(bullet);
+        // reg_.emplace<Position>(bullet, 0.0f, 0.0f);
+        // compute vel. direction.
+        // reg_.emplace<Velocity>(bullet,)
+
+
         auto bullet = new EnemyBullet(enemybullettemplate);
         bullet->pos.x = enemy->pos.x+enemy->w/2 - bullet->w/2;
         bullet->pos.y = enemy->pos.y+enemy->h-bullet->h;
@@ -225,6 +232,14 @@ public:
     };
 
     void enemybulletmove(){
+        // auto view = reg_.view<Position, Velocity>();
+        //
+        // view.each([](const auto& pos, const auto& vel){
+        //     pos.x += vel.dx;
+        //     pos.y += vel.dy;
+        //     spdlog::info("Entity pos change: {} {}", pos.x, pos.y);
+        // });
+
         for(auto it=enemybullet_list.begin(); it!=enemybullet_list.end();){
             auto kk = *it;
             kk->pos.x += 5*kk->vel.x;

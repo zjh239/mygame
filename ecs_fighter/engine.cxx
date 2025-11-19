@@ -35,21 +35,15 @@ public:
             SDL_Log("Render driver[%d]: %s", i, name);
         }
 
-        main_window = SDL_CreateWindow("Test Title", SCREEN_WIDTH, SCREEN_HEIGHT, SDL_WINDOW_RESIZABLE);
-        if (!main_window) {
-            SDL_Log("Failed to create window: %s", SDL_GetError());
+        SDL_CreateWindowAndRenderer("Test Title", screen_w, screen_h, SDL_WINDOW_RESIZABLE, &window_, &renderer_);
+        if (!window_ || !renderer_) {
+            SDL_Log("Failed to create window or renderer: %s", SDL_GetError());
             return;
         }
 
-        main_renderer = SDL_CreateRenderer(main_window, nullptr);
-        if (!main_renderer) {
-            SDL_Log("Failed to create renderer: %s", SDL_GetError());
-            return;
-        }
-
-        SDL_SetRenderDrawColor(main_renderer, 0,0,0, SDL_ALPHA_OPAQUE);
-        SDL_RenderClear(main_renderer);
-        SDL_RenderPresent(main_renderer);
+        SDL_SetRenderDrawColor(renderer_, 0,0,0, SDL_ALPHA_OPAQUE);
+        SDL_RenderClear(renderer_);
+        SDL_RenderPresent(renderer_);
 
         // lastTime = SDL_GetPerformanceCounter();
         // frequency = SDL_GetPerformanceFrequency();
@@ -65,29 +59,29 @@ public:
             }
         }
 
-        SDL_SetRenderDrawColor(main_renderer, 0,0,0, SDL_ALPHA_OPAQUE);
-        SDL_RenderClear(main_renderer);
+        SDL_SetRenderDrawColor(renderer_, 0,0,0, SDL_ALPHA_OPAQUE);
+        SDL_RenderClear(renderer_);
 
 
 
         // for(auto& tt: tex){
         //     tt.draw(50,50,500,300);
-        //     tt.render(main_renderer);
+        //     tt.render(renderer_);
         // }
 
-        SDL_RenderPresent(main_renderer);
+        SDL_RenderPresent(renderer_);
         // return true;
     };
 
     void quit(){
         std::cout<<"Game engine deconstructed in quiting."<<std::endl;
-        SDL_DestroyRenderer(main_renderer);
-        SDL_DestroyWindow(main_window);
+        SDL_DestroyRenderer(renderer_);
+        SDL_DestroyWindow(window_);
         SDL_Quit();
     };
 
-    SDL_Window* getwindow(){return main_window;};
-    SDL_Renderer* getrenderer(){return main_renderer;};
+    SDL_Window* getwindow(){return window_;};
+    SDL_Renderer* getrenderer(){return renderer_;};
 
     bool isrunning=true;
 
@@ -96,8 +90,8 @@ private:
     // Engine(const Engine&) = delete;
     // Engine& operator=(const Engine&)=delete;
 
-    SDL_Window* main_window;
+    SDL_Window* window_;
 
-    SDL_Renderer* main_renderer;
+    SDL_Renderer* renderer_;
 
 };
