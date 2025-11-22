@@ -36,8 +36,8 @@ public:
         // SDL_QueryTexture(player.texture, NULL, NULL, &player.w, &player.h);
         player.w=200;
         player.h=200;
-        player.pos.x=(SCREEN_WIDTH-(float)player.w)/2.0;
-        player.pos.y=SCREEN_HEIGHT-(float)player.h;
+        player.pos.x=(screen_w-(float)player.w)/2.0;
+        player.pos.y=screen_h-(float)player.h;
 
         // Init templates.
         bullettemplate.texture = IMG_LoadTexture(renderer, "../resources/gui/paneling_00606.png");
@@ -122,9 +122,9 @@ public:
         }
 
         if(player.pos.x<0){player.pos.x=0;}
-        if(player.pos.x>SCREEN_WIDTH-player.w){player.pos.x=SCREEN_WIDTH-player.w;}
+        if(player.pos.x>screen_w-player.w){player.pos.x=screen_w-player.w;}
         if(player.pos.y<0){player.pos.y=0;}
-        if(player.pos.x>SCREEN_HEIGHT-player.h){player.pos.x=SCREEN_HEIGHT-player.h;}
+        if(player.pos.x>screen_h-player.h){player.pos.x=screen_h-player.h;}
 
         if(keystate[SDL_SCANCODE_J]){
             int c_time = SDL_GetTicks();
@@ -180,7 +180,7 @@ public:
     void spawnenemy(){
         if (dis(gen) > 0.01f){return;}
         Enemy* enemy= new Enemy(enemytemplate);
-        enemy->pos.x = dis(gen)*(SCREEN_WIDTH-enemy->w);
+        enemy->pos.x = dis(gen)*(screen_w-enemy->w);
         enemy->pos.y = 0;
         enemy_list.push_back(enemy);
     };
@@ -190,7 +190,7 @@ public:
         for(auto it=enemy_list.begin(); it!=enemy_list.end();){
             auto kk = *it;
             kk->pos.y += 3;
-            if(kk->pos.y > SCREEN_HEIGHT){
+            if(kk->pos.y > screen_h){
                 delete kk;
                 it = enemy_list.erase(it);
                 SDL_Log("Enemy removed.");
@@ -245,9 +245,9 @@ public:
             kk->pos.x += 5*kk->vel.x;
             kk->pos.y += 5*kk->vel.y;
             if(kk->pos.x < -60 ||
-                kk->pos.x > SCREEN_WIDTH+60 ||
+                kk->pos.x > screen_w+60 ||
                 kk->pos.y < -60 ||
-                kk->pos.y > SCREEN_HEIGHT+60
+                kk->pos.y > screen_h+60
             ){
                 delete kk;
                 it = enemybullet_list.erase(it);

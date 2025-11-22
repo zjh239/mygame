@@ -1,6 +1,8 @@
 #include <SDL3/SDL.h>
 #include <SDL3_image/SDL_image.h>
 #include <entt/entt.hpp>
+
+#include <vector>
 #include <random>
 import scene;
 
@@ -9,8 +11,13 @@ class Field : public Scene{
     entt::registry reg;
     entt::dispatcher bus;
 
+    entt::entity player;
+
     std::mt19937 gen;
     std::uniform_real_distribution<float> dis;
+
+    SDL_Texture* enemy_tex=nullptr;
+    std::vector<SDL_Texture*> player_tex;
 public:
     Field(){};
     ~Field(){};
@@ -22,4 +29,5 @@ public:
     void handleevent(SDL_Event* event) override;
     void keyinput();
     void spawnenemy();
+    void enemymove();
 };

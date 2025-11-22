@@ -1,6 +1,8 @@
 //
 module;
+#include <SDL3_image/SDL_image.h>
 #include <string>
+#include <vector>
 
 export module components;
 
@@ -19,7 +21,25 @@ struct Size{
 };
 
 struct Texture{
-    std::string file;
+    // std::string file;
+    SDL_Texture* texture;
 };
 
+struct Rectangle{
+    float x, y, w, h;
+};
+
+struct Animator{
+    int tot;
+    int cur;
+    std::vector<SDL_Texture*> texture_list;
+};
+
+struct Speed{
+    float v;
+};
+
+struct Frame{
+    int tot, cur;
+};
 }
