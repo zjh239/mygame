@@ -39,7 +39,15 @@ struct Speed{
     float v;
 };
 
-struct Frame{
-    int tot, cur;
+struct Fire{
+    int lastfire, cooldown;
+};
+
+struct Damage{
+    int damage;
+};
+
+struct Health{
+    int hp;
 };
 }

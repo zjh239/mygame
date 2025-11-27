@@ -1,15 +1,19 @@
+//
+#pragma once
 #include <SDL3/SDL.h>
 #include <SDL3_image/SDL_image.h>
 #include <entt/entt.hpp>
 
 #include <vector>
 #include <random>
+
+#include "events.hpp"
 import scene;
 
 class Field : public Scene{
 
     entt::registry reg;
-    entt::dispatcher bus;
+    entt::dispatcher eventbus;
 
     entt::entity player;
 
@@ -17,6 +21,7 @@ class Field : public Scene{
     std::uniform_real_distribution<float> dis;
 
     SDL_Texture* enemy_tex=nullptr;
+    SDL_Texture* bullet_tex=nullptr;
     std::vector<SDL_Texture*> player_tex;
 public:
     Field(){};
@@ -27,7 +32,11 @@ public:
     void render(SDL_Renderer* renderer) override;
     void clean() override;
     void handleevent(SDL_Event* event) override;
+
     void keyinput();
     void spawnenemy();
     void enemymove();
+    void firesystem();
+
+    void onBulletHit(const hitEvent&);
 };
