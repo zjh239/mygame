@@ -24,7 +24,8 @@ class Field : public Scene{
     SDL_Texture* bullet_tex=nullptr;
     std::vector<SDL_Texture*> player_tex;
 public:
-    Field(){};
+    // Field(){};
+    using Scene::Scene;
     ~Field(){};
 
     void init(SDL_Renderer* renderer) override;

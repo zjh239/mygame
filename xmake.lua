@@ -1,4 +1,5 @@
 add_requires("entt", "imgui", "spdlog")
+add_rules("mode.debug", "mode.release")
 
 target("ecs")
 	set_kind("binary")

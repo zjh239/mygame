@@ -1,10 +1,15 @@
+//
 module;
 #include <SDL3/SDL.h>
 export module scene;
 
+import scenebus;
+
 export class Scene{
+protected:
+    SceneBus& bus;
 public:
-    Scene(){};
+    Scene(SceneBus& b) : bus(b){};
     virtual ~Scene()=default;
 
     virtual void init(SDL_Renderer* renderer) = 0;

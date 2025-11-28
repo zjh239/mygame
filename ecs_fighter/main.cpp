@@ -2,7 +2,8 @@
 // g++ -std=c++20 -fmodules-ts -x c++-system-header iostream
 // g++ -std=c++20 -fmodules-ts cpp20.cpp -lSDL2
 
-import game;
+#include "game.hpp"
+
 import animation;
 import engine;
 

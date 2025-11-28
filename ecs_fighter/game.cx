@@ -1,21 +1,24 @@
+//
 module;
+#include <iostream>
+#include <memory>
 
 #include <SDL3/SDL.h>
-#include <iostream>
 #include <SDL3_image/SDL_image.h>
 
-#include "field.hpp"
+// #include "field.hpp"
 
 export module game;
 
 import city;
 import scene;
 import engine;
+import scenebus;
 
 export class Game{
-
+    SceneBus bus_;
     bool isrunning_ = true;
-    Scene* scene_=nullptr;
+    std::unique_ptr<Scene> scene_;
     Engine* engine_=nullptr;
 
     int lastTime;
@@ -56,10 +59,13 @@ public:
     };
 
     void init(){
+        // bus_.bind([this]());
+
         engine_=new Engine;
 
         engine_->init();
-        scene_ = new Field;
+        // scene_ = new Field;
+        scene_ = create_scene(SceneID::City);
         scene_->init(engine_->getrenderer());
 
     };
@@ -68,13 +74,24 @@ public:
         engine_->quit();
     };
 
-    void changescene(Scene* scene){
+    void changescene(SceneID id){
         if (scene_ != nullptr){
             scene_->clean();
-            delete scene_;
+            // delete scene_;
         }
-        scene_ = scene;
+
+        scene_ = create_scene(id);
         scene_->init(engine_->getrenderer());
+    };
+
+    auto create_scene(SceneID id) -> std::unique_ptr<Scene>{
+        switch(id){
+            // case SceneID::Menu: return std::make_unique<Menu>(sceneBus);
+            case SceneID::City: return std::make_unique<City>(bus_);
+            // case SceneID::Field: return std::make_unique<Field>(bus_);
+            // case SceneID::Exit: return nullptr;
+        }
+        return nullptr;
     };
 
     void handleevent(SDL_Event* event){

@@ -15,7 +15,8 @@ import animation;
 export class City: public Scene{
 public:
     // City()=default;
-    City() {};
+    // City() {};
+    using Scene::Scene;
 
     virtual ~City()=default;
 
