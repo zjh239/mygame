@@ -1,3 +1,4 @@
+//
 #include "game.hpp"
 
 #include <SDL3_image/SDL_image.h>
@@ -31,6 +32,8 @@ void Game::run() {
 }
 
 void Game::init() {
+    bus_.bind([this](SceneID next){this->changescene(next);});
+
     engine_ = new Engine;
     engine_->init();
 
@@ -51,7 +54,7 @@ void Game::changescene(SceneID id) {
     scene_->init(engine_->getrenderer());
 }
 
-std::unique_ptr<Scene> Game::create_scene(SceneID id) {
+auto Game::create_scene(SceneID id) -> std::unique_ptr<Scene>{
     switch (id) {
         case SceneID::City: return std::make_unique<City>(bus_);
         case SceneID::Field: return std::make_unique<Field>(bus_);

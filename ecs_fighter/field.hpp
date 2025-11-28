@@ -12,13 +12,14 @@ import scene;
 
 class Field : public Scene{
 
-    entt::registry reg;
-    entt::dispatcher eventbus;
+    entt::registry reg_;
+    entt::dispatcher eventbus_;
 
     entt::entity player;
 
     std::mt19937 gen;
     std::uniform_real_distribution<float> dis;
+    bool sc = false;    // scene change flag.
 
     SDL_Texture* enemy_tex=nullptr;
     SDL_Texture* bullet_tex=nullptr;

@@ -1,6 +1,7 @@
 module;
 #include <SDL3/SDL.h>
 #include <SDL3_image/SDL_image.h>
+#include <spdlog/spdlog.h>
 
 #include <list>
 #include <random>
@@ -11,6 +12,7 @@ import scene;
 import object;
 import vars;
 import animation;
+import scenebus;
 
 export class City: public Scene{
 public:
@@ -133,6 +135,12 @@ public:
                 playershoot();
                 player.lastshoottime = c_time;
             }
+        }
+
+        if(keystate[SDL_SCANCODE_P]){
+            spdlog::critical("Starting scene change.");
+            clean();
+            bus.emitSignal(SceneID::Field);
         }
     };
 
@@ -282,6 +290,7 @@ private:
     EnemyBullet enemybullettemplate;
 
     bool isdead=false;
+    bool sc = false;
 
     std::list<Bullet*> bullet_list;
     std::list<Enemy*> enemy_list;
