@@ -49,8 +49,13 @@ void Field::update(){
     spawnenemy();
     enemymove();
     firesystem();
-    if (sc) break;
+    // if (sc) break;
     keyinput();
+    if (sc){
+        spdlog::critical("Starting scene change.");
+        clean();
+        bus.emitSignal(SceneID::City);
+    }
 };
 
 void Field::render(SDL_Renderer* renderer){
@@ -98,10 +103,7 @@ void Field::keyinput(){
         // if(player.pos.y<0){player.pos.y=0;}
         // if(player.pos.x>screen_h-player.h){player.pos.x=screen_h-player.h;}
         if(keystate[SDL_SCANCODE_P]){
-            spdlog::critical("Starting scene change.");
-            clean();
-            bus.emitSignal(SceneID::City);
-
+            sc = true;
         }
 };
 

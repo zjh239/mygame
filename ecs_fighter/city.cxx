@@ -15,6 +15,22 @@ import animation;
 import scenebus;
 
 export class City: public Scene{
+
+    Player player;
+    Bullet bullettemplate;
+    Enemy enemytemplate;
+    EnemyBullet enemybullettemplate;
+
+    bool isdead=false;
+    bool sc = false;
+
+    std::list<Bullet*> bullet_list;
+    std::list<Enemy*> enemy_list;
+    std::list<EnemyBullet*> enemybullet_list;
+
+    std::mt19937 gen;
+    std::uniform_real_distribution<float> dis;
+
 public:
     // City()=default;
     // City() {};
@@ -67,6 +83,11 @@ public:
         spawnenemy();
         enemymove();
         enemybulletmove();
+        if (sc){
+            spdlog::critical("Starting scene change.");
+            clean();
+            bus.emitSignal(SceneID::Field);
+        }
     };
 
     void render(SDL_Renderer* renderer) override{
@@ -138,9 +159,7 @@ public:
         }
 
         if(keystate[SDL_SCANCODE_P]){
-            spdlog::critical("Starting scene change.");
-            clean();
-            bus.emitSignal(SceneID::Field);
+            sc = true;
         }
     };
 
@@ -283,19 +302,5 @@ public:
             kk->render(renderer);
         }
     }
-private:
-    Player player;
-    Bullet bullettemplate;
-    Enemy enemytemplate;
-    EnemyBullet enemybullettemplate;
 
-    bool isdead=false;
-    bool sc = false;
-
-    std::list<Bullet*> bullet_list;
-    std::list<Enemy*> enemy_list;
-    std::list<EnemyBullet*> enemybullet_list;
-
-    std::mt19937 gen;
-    std::uniform_real_distribution<float> dis;
 };
