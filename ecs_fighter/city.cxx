@@ -154,6 +154,7 @@ public:
             int c_time = SDL_GetTicks();
             if(c_time-player.lastshoottime > player.cooldown){
                 playershoot();
+                spdlog::info("Player shoot.");
                 player.lastshoottime = c_time;
             }
         }

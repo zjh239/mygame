@@ -3,11 +3,9 @@
 
 #include <memory>
 #include <SDL3/SDL.h>
+#include <SDL3_ttf/SDL_ttf.h>
 
 #include "field.hpp"
-// #include "engine.hpp"
-// #include "scenebus.hpp"
-// #include "city.hpp"   // For City scene
 
 import scene;
 import engine;

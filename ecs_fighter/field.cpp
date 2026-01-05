@@ -2,15 +2,22 @@
 
 #include <spdlog/spdlog.h>
 
-
 #include "systems.hpp"
+
 import object;
 import vars;
-import animation;
 import components;
 import scenebus;
+import resource_manager;
 
 void Field::init(SDL_Renderer* renderer){
+
+    camera = new Camera;
+    camera->x = 0.0;
+    camera->y = 0.0;
+    camera->w = 0.0;
+    camera->h = 0.0;
+    camera->zoom = 1.0;
 
     std::random_device seed;
     gen = std::mt19937(seed());
@@ -22,13 +29,18 @@ void Field::init(SDL_Renderer* renderer){
 
     eventbus_.sink<hitEvent>().connect<&Field::onBulletHit>(*this);
 
+    std::string path;
+
+    path = "../resources/fishingboat/fboat_00020.png";
+    enemy_tex = load_texture(renderer, path);
+
+    path = "../resources/gui/empire_panels_00025.png";
+    bullet_tex = load_texture(renderer, path);
+
     // Texture of the scene should be loaded at initializing.
     for (int i = 1; i <= 50; ++i) {
-        SDL_Texture* tex = IMG_LoadTexture(renderer, std::format("../resources/fire/fire_{:05d}.png", i).c_str());
-        if (!tex) {
-            SDL_Log("Failed to load ", SDL_GetError());
-            break;
-        }
+        path = std::format("../resources/fire/fire_{:05d}.png", i);
+        SDL_Texture* tex = load_texture(renderer, path.c_str());
         player_tex.push_back(tex);
     }
 
@@ -37,14 +49,11 @@ void Field::init(SDL_Renderer* renderer){
     reg_.emplace<Position>(player, screen_w/2.0, screen_h-200);
     // Vel of player is not actual vel, but something else.
     reg_.emplace<Speed>(player, 8);
-
     reg_.emplace<Animator>(player, 49, 0, player_tex);
-
     reg_.emplace<Texture>(player, player_tex.at(0));
 
-    enemy_tex = IMG_LoadTexture(renderer, "../resources/fishingboat/fboat_00020.png");
-    bullet_tex = IMG_LoadTexture(renderer, "../resources/gui/empire_panels_00025.png");
 };
+
 void Field::update(){
     spawnenemy();
     enemymove();
@@ -67,9 +76,10 @@ void Field::render(SDL_Renderer* renderer){
     });
     //
     auto view = reg_.view<Texture, Position, Size>();
-    view.each([renderer](const auto& tex, const auto& pos, const auto& size){
-        SDL_FRect rect={pos.x, pos.y,
-            static_cast<float>(size.w), static_cast<float>(size.h)};
+    view.each([renderer, this](const auto& tex, const auto& pos, const auto& size){
+
+        SDL_FRect rect={pos.x - camera->x, pos.y - camera->y,
+            static_cast<float>(size.w)*camera->zoom, static_cast<float>(size.h)*camera->zoom};
         SDL_RenderTexture(renderer, tex.texture, NULL, &rect);
     });
 };
@@ -96,6 +106,19 @@ void Field::keyinput(){
         }
         if(keystate[SDL_SCANCODE_D]){
             pos.x +=speed.v;
+        }
+        if(keystate[SDL_SCANCODE_UP]){
+            //move camera pos.
+            camera->y += 5;
+        }
+        if(keystate[SDL_SCANCODE_DOWN]){
+            camera->y -= 5;
+        }
+        if(keystate[SDL_SCANCODE_LEFT]){
+            camera->x -= 5;
+        }
+        if(keystate[SDL_SCANCODE_RIGHT]){
+            camera->x += 5;
         }
 
         // if(player.pos.x<0){player.pos.x=0;}
@@ -147,7 +170,7 @@ auto Field::firesystem() -> void{
 
             float k = (pp.x - pos.x)/(pp.y - pos.y);
             float dy = 8/std::sqrt(1+k*k);
-            float dx = 8/std::sqrt(1+1/(k*k));
+            float dx = 8/std::sqrt(1+1/(k*k));  // not okay. negative is ignored.
 
             reg_.emplace<Position>(bullet, pos.x, pos.y);
             reg_.emplace<Size>(bullet, 40, 60);

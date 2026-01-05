@@ -8,7 +8,9 @@
 #include <random>
 
 #include "events.hpp"
+
 import scene;
+import camera;
 
 class Field : public Scene{
 
@@ -20,6 +22,8 @@ class Field : public Scene{
     std::mt19937 gen;
     std::uniform_real_distribution<float> dis;
     bool sc = false;    // scene change flag.
+
+    Camera* camera=nullptr;
 
     SDL_Texture* enemy_tex=nullptr;
     SDL_Texture* bullet_tex=nullptr;

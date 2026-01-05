@@ -10,7 +10,14 @@ import animation;
 import time;
 import vars;
 
-export class Engine{;
+export {
+
+using m_renderer = SDL_Renderer;
+
+}
+
+export class Engine{
+
 public:
     Engine(){
         std::cout<<"Game engine constructed."<<std::endl;

@@ -1,9 +1,14 @@
 //
 #include "game.hpp"
 
+#include <string>
 #include <SDL3_image/SDL_image.h>
+// #include <imgui.h>
+// #include <imgui_impl_sdl3.h>
+// #include <imgui_impl_sdlrenderer3.h>
 
 import city;
+import core.io;
 
 Game::Game() {}
 
@@ -34,11 +39,17 @@ void Game::run() {
 void Game::init() {
     bus_.bind([this](SceneID next){this->changescene(next);});
 
+    // set base path.
+    std::string path = get_base_path();
+    get_current_path(get_base_path());
+    // spdlog::info("Setting base path to: {}", path);
+
     engine_ = new Engine;
     engine_->init();
 
     scene_ = create_scene(SceneID::Field);
     scene_->init(engine_->getrenderer());
+
 }
 
 void Game::clean() {
