@@ -1,13 +1,13 @@
-#include "field.hpp"
+
 
 #include <spdlog/spdlog.h>
-
+#include "field.hpp"
 #include "systems.hpp"
 
 import object;
 import vars;
 import components;
-import scenebus;
+import core.scenebus;
 import resource_manager;
 
 void Field::init(SDL_Renderer* renderer){
@@ -52,6 +52,7 @@ void Field::init(SDL_Renderer* renderer){
     reg_.emplace<Animator>(player, 49, 0, player_tex);
     reg_.emplace<Texture>(player, player_tex.at(0));
 
+    city_map = new Map;
 };
 
 void Field::update(){
@@ -60,21 +61,18 @@ void Field::update(){
     firesystem();
     // if (sc) break;
     keyinput();
-    if (sc){
+    if (scene_change){
         spdlog::critical("Starting scene change.");
         clean();
-        bus.emitSignal(SceneID::City);
+        bus.emitSignal(SceneID::Menu);
     }
 };
 
 void Field::render(SDL_Renderer* renderer){
-    // For animations, update frame first.
-    auto view_1 = reg_.view<Texture, Animator>();
-    view_1.each([](auto& tex, auto& ani){
-        ani.cur = (ani.cur < ani.tot) ? ani.cur + 1 : 0;
-        tex.texture = ani.texture_list.at(ani.cur);
-    });
-    //
+
+    anim_proceed(reg_);
+    city_map->draw_grid(renderer, camera);
+
     auto view = reg_.view<Texture, Position, Size>();
     view.each([renderer, this](const auto& tex, const auto& pos, const auto& size){
 
@@ -126,7 +124,7 @@ void Field::keyinput(){
         // if(player.pos.y<0){player.pos.y=0;}
         // if(player.pos.x>screen_h-player.h){player.pos.x=screen_h-player.h;}
         if(keystate[SDL_SCANCODE_P]){
-            sc = true;
+            scene_change = true;
         }
 };
 
@@ -179,21 +177,6 @@ auto Field::firesystem() -> void{
             spdlog::info("Bullet generated with direction {}, {}", dx, dy);
         }
     }
-
-    // view.each([](auto& fire, const auto& pos){
-    //     if (fire.lastfire > fire.cooldown){
-    //         fire.lastfire = 0;
-    //         entt::entity bullet = reg_.create();
-    //
-    //         auto& pp = reg_.get<Position>(player);
-    //         float dx = pp.x - pos.x;
-    //         float dy = pp.y - pos.y;
-    //         reg_.emplace<Position>(bullet, pos.x, pos.y);
-    //
-    //         reg_.emplace<Velocity>(bullet, dx, dy);
-    //         // reg_.emplace<Texture>
-    //     }
-    // });
 
 };
 

@@ -2,6 +2,7 @@ module;
 
 #include <string>
 #include <iostream>
+
 #include <SDL3/SDL.h>
 
 import resource_manager;

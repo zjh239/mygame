@@ -7,14 +7,15 @@ module;
 #include <random>
 #include <typeinfo>
 
-export module city;
-import scene;
+export module old_field;
+
+import scene.scene;
 import object;
 import vars;
 import animation;
-import scenebus;
+import core.scenebus;
 
-export class City: public Scene{
+export class City2: public Scene{
 
     Player player;
     Bullet bullettemplate;
@@ -36,7 +37,7 @@ public:
     // City() {};
     using Scene::Scene;
 
-    virtual ~City()=default;
+    virtual ~City2()=default;
 
     void init(SDL_Renderer* renderer) override{
 

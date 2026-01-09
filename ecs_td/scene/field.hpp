@@ -1,15 +1,17 @@
 //
 #pragma once
-#include <SDL3/SDL.h>
-#include <SDL3_image/SDL_image.h>
-#include <entt/entt.hpp>
 
 #include <vector>
 #include <random>
 
+#include <SDL3/SDL.h>
+#include <SDL3_image/SDL_image.h>
+#include <entt/entt.hpp>
+
 #include "events.hpp"
 
-import scene;
+import scene.map;
+import scene.scene;
 import camera;
 
 class Field : public Scene{
@@ -21,7 +23,7 @@ class Field : public Scene{
 
     std::mt19937 gen;
     std::uniform_real_distribution<float> dis;
-    bool sc = false;    // scene change flag.
+    bool scene_change = false;    // scene change flag.
 
     Camera* camera=nullptr;
 
@@ -30,6 +32,7 @@ class Field : public Scene{
     std::vector<SDL_Texture*> player_tex;
 public:
     // Field(){};
+    Map* city_map = nullptr;
     using Scene::Scene;
     ~Field(){};
 

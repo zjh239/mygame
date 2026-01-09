@@ -32,8 +32,8 @@ public:
         SDL_Init(SDL_INIT_VIDEO);
 
         // if(SDL_Init(SDL_INIT_VIDEO) != 0){
-            // SDL_Log("Failed to init: %s", SDL_GetError());
-            // return;
+        //     SDL_Log("Failed to init: %s", SDL_GetError());
+        //     return;
         // }
 
         int count = SDL_GetNumRenderDrivers();
@@ -48,9 +48,10 @@ public:
             return;
         }
 
-        SDL_SetRenderDrawColor(renderer_, 0,0,0, SDL_ALPHA_OPAQUE);
+        SDL_SetRenderDrawColor(renderer_, 0, 0, 0, SDL_ALPHA_OPAQUE);
         SDL_RenderClear(renderer_);
         SDL_RenderPresent(renderer_);
+
 
         // lastTime = SDL_GetPerformanceCounter();
         // frequency = SDL_GetPerformanceFrequency();
@@ -68,8 +69,6 @@ public:
 
         SDL_SetRenderDrawColor(renderer_, 0,0,0, SDL_ALPHA_OPAQUE);
         SDL_RenderClear(renderer_);
-
-
 
         // for(auto& tt: tex){
         //     tt.draw(50,50,500,300);

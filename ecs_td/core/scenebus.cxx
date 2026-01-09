@@ -3,7 +3,7 @@ module;
 #include <functional>
 #include <vector>
 
-export module scenebus;
+export module core.scenebus;
 
 export enum class SceneID {
     Menu,

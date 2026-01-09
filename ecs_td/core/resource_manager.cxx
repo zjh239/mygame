@@ -1,3 +1,4 @@
+//tex_manager.cxx
 module;
 
 #include <SDL3/SDL.h>
@@ -10,14 +11,14 @@ module;
 #include <filesystem>
 #include <unordered_map>
 
-export module resource_manager;
+export module tex_manager;
 
 import core.io;
 
-export class ResourceManager{
+export class TexManager{
 public:
-    static ResourceManager& get_instance(){
-        static ResourceManager* s_instance = new ResourceManager;
+    static TexManager& get_instance(){
+        static TexManager* s_instance = new TexManager;
         return *s_instance;
     };
 
@@ -36,15 +37,17 @@ public:
     };
 
 private:
-    ResourceManager(){};
+    TexManager(){};
 
-    ResourceManager(ResourceManager const&){};
+    TexManager(TexManager const&){};
 
-    ResourceManager operator= (ResourceManager const& rhs){
+    TexManager operator= (TexManager const& rhs){
         return *this;
     };
 
     std::unordered_map<std::string, SDL_Surface*> m_surface;
+    std::unordered_map<std::string, SDL_Texture*> m_texture;
+
 };
 
 export {

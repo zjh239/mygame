@@ -1,15 +1,13 @@
 //
 #pragma once
-
 #include <memory>
+
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
 
-#include "field.hpp"
-
-import scene;
+import scene.scene;
 import engine;
-import scenebus;
+import core.scenebus;
 
 class Game {
 public:

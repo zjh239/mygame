@@ -1,13 +1,17 @@
 //
-#include "game.hpp"
 
 #include <string>
-#include <SDL3_image/SDL_image.h>
-// #include <imgui.h>
-// #include <imgui_impl_sdl3.h>
-// #include <imgui_impl_sdlrenderer3.h>
 
-import city;
+#include <SDL3_image/SDL_image.h>
+#include <imgui.h>
+#include <imgui_impl_sdl3.h>
+#include <imgui_impl_sdlrenderer3.h>
+
+#include "scene/field.hpp"
+#include "scene/city.hpp"
+#include "game.hpp"
+
+import scene.menu;
 import core.io;
 
 Game::Game() {}
@@ -47,7 +51,7 @@ void Game::init() {
     engine_ = new Engine;
     engine_->init();
 
-    scene_ = create_scene(SceneID::Field);
+    scene_ = create_scene(SceneID::Menu);
     scene_->init(engine_->getrenderer());
 
 }
@@ -69,6 +73,7 @@ auto Game::create_scene(SceneID id) -> std::unique_ptr<Scene>{
     switch (id) {
         case SceneID::City: return std::make_unique<City>(bus_);
         case SceneID::Field: return std::make_unique<Field>(bus_);
+        case SceneID::Menu: return std::make_unique<Menu>(bus_);
         default:
             return nullptr;
     }
@@ -90,6 +95,8 @@ void Game::update() {
 }
 
 void Game::render() {
+    // black background.
+    SDL_SetRenderDrawColor(engine_->getrenderer(), 0,0,0, SDL_ALPHA_OPAQUE);
     SDL_RenderClear(engine_->getrenderer());
     if (scene_) scene_->render(engine_->getrenderer());
     SDL_RenderPresent(engine_->getrenderer());

@@ -1,9 +1,9 @@
 //
 module;
 #include <SDL3/SDL.h>
-export module scene;
+export module scene.scene;
 
-import scenebus;
+import core.scenebus;
 
 export class Scene{
 protected:
