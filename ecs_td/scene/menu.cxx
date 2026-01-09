@@ -6,6 +6,8 @@ module;
 #include <SDL3/SDL.h>
 #include <SDL3_image/SDL_image.h>
 #include <spdlog/spdlog.h>
+
+
 export module scene.menu;
 
 import scene.scene;
@@ -28,6 +30,7 @@ void init(SDL_Renderer* renderer) override{
 };
 
 void update() override{
+    keyinput();
     if (change_scene){
         spdlog::critical("Starting scene change.");
         clean();

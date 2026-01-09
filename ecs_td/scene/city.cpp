@@ -8,7 +8,7 @@ import object;
 import vars;
 import components;
 import core.scenebus;
-import resource_manager;
+import tex_manager;
 
 void City::init(SDL_Renderer* renderer){
 
@@ -26,7 +26,6 @@ void City::init(SDL_Renderer* renderer){
     float r = dis(gen);
 
     // Connect signals and functions
-
     // eventbus_.sink<hitEvent>().connect<&City::onBulletHit>(*this);
 
     city_map = new Map;
@@ -63,6 +62,7 @@ void City::clean(){
 void City::handleevent(SDL_Event* event){};
 void City::keyinput(){
     auto keystate = SDL_GetKeyboardState(NULL);
+    camera->camera_update();
     if(keystate[SDL_SCANCODE_P]){
         scene_change = true;
     }

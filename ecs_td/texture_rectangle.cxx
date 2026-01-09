@@ -5,14 +5,14 @@ module;
 
 #include <SDL3/SDL.h>
 
-import resource_manager;
+import tex_manager;
 
 export module draw;
 
 export class TextureRectangle{
 public:
     TextureRectangle(SDL_Renderer*& renderer, std::string filepath){
-        SDL_Surface* retrieveSurface = ResourceManager::get_instance().get_surface(filepath);
+        SDL_Surface* retrieveSurface = TexManager::get_instance().get_surface(filepath);
         m_texture = SDL_CreateTextureFromSurface(renderer, retrieveSurface);
     };
 

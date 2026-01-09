@@ -4,14 +4,14 @@ module;
 #include <string>
 #include <SDL3/SDL.h>
 
-import resource_manager;
+import tex_manager;
 
 export module animation;
 
 export class Animation{
 public:
     Animation(SDL_Renderer*& renderer, std::string filepath){
-        SDL_Surface* retrieve_surface = ResourceManager::get_instance().get_surface(filepath);
+        SDL_Surface* retrieve_surface = TexManager::get_instance().get_surface(filepath);
         m_texture = SDL_CreateTextureFromSurface(renderer, retrieve_surface);
     };
 

@@ -4,18 +4,7 @@
 
 #include "game.hpp"
 
-import animation;
-import engine;
-
 int main(int argc, char *argv[]){
-
-    // Engine engine;
-    // engine.init();
-    // // while(engine.update());
-    // while(engine.isrunning){
-    //     engine.update();
-    // }
-    // engine.quit();
 
     Game game;
     game.init();

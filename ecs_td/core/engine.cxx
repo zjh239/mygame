@@ -2,12 +2,17 @@ module;
 
 #include <iostream>
 #include <vector>
+
 #include <SDL3/SDL.h>
+#include <imgui.h>
+#include <imgui_impl_sdl3.h>
+#include <imgui_impl_sdlrenderer3.h>
+#include <spdlog/spdlog.h>
 
 export module engine;
 
 import animation;
-import time;
+import core.time;
 import vars;
 
 export {
@@ -27,32 +32,62 @@ public:
     };
 
     void init(){
-
+        // spdlog::set_level(spdlog::level::debug);
+        // spdlog::debug("This message should be displayed..");
 
         SDL_Init(SDL_INIT_VIDEO);
 
-        // if(SDL_Init(SDL_INIT_VIDEO) != 0){
-        //     SDL_Log("Failed to init: %s", SDL_GetError());
-        //     return;
-        // }
+        window_ = SDL_CreateWindow("Test Title", screen_w, screen_h, 0);
+
+        if(!window_){
+            SDL_Log("Failed to create window or renderer: %s", SDL_GetError());
+            return;
+        }
 
         int count = SDL_GetNumRenderDrivers();
         for (int i = 0; i < count; ++i) {
             const char* name = SDL_GetRenderDriver(i);
-            SDL_Log("Render driver[%d]: %s", i, name);
+            spdlog::info("Render driver[{}]: {}", i, name);
         }
 
-        SDL_CreateWindowAndRenderer("Test Title", screen_w, screen_h, SDL_WINDOW_RESIZABLE, &window_, &renderer_);
-        if (!window_ || !renderer_) {
-            SDL_Log("Failed to create window or renderer: %s", SDL_GetError());
-            return;
+        // SDL_PropertiesID props = SDL_CreateProperties();
+        // SDL_SetPointerProperty(props, SDL_PROP_RENDERER_CREATE_WINDOW_POINTER, window_);
+
+        const char* drivers[] = {"software", "gpu", "vulkan"};
+        for (auto driver : drivers) {
+            // SDL_SetStringProperty(props, SDL_PROP_RENDERER_CREATE_NAME_STRING, driver);
+            // renderer_ = SDL_CreateRendererWithProperties(props);
+            renderer_ = SDL_CreateRenderer(window_, driver);
+            if (renderer_) {
+                spdlog::info("Renderer created with driver: {}", driver);
+                break;
+            }
         }
 
         SDL_SetRenderDrawColor(renderer_, 0, 0, 0, SDL_ALPHA_OPAQUE);
         SDL_RenderClear(renderer_);
         SDL_RenderPresent(renderer_);
 
+        // Setup Dear ImGui context
+        float main_scale = SDL_GetDisplayContentScale(SDL_GetPrimaryDisplay());
+        IMGUI_CHECKVERSION();
+        ImGui::CreateContext();
+        ImGuiIO& io = ImGui::GetIO(); (void)io;
+        io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;     // Enable Keyboard Controls
+        io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;      // Enable Gamepad Controls
 
+        // Setup Dear ImGui style
+        // ImGui::StyleColorsDark();
+        ImGui::StyleColorsLight();
+
+        // Setup scaling
+        ImGuiStyle& style = ImGui::GetStyle();
+        style.ScaleAllSizes(main_scale);        // Bake a fixed style scale. (until we have a solution for dynamic style scaling, changing this requires resetting Style + calling this again)
+        style.FontScaleDpi = main_scale;        // Set initial font scale. (using io.ConfigDpiScaleFonts=true makes this unnecessary. We leave both here for documentation purpose)
+
+        // Setup Platform/Renderer backends
+        ImGui_ImplSDL3_InitForSDLRenderer(window_, renderer_);
+        ImGui_ImplSDLRenderer3_Init(renderer_);
         // lastTime = SDL_GetPerformanceCounter();
         // frequency = SDL_GetPerformanceFrequency();
 

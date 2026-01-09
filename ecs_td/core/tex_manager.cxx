@@ -36,11 +36,16 @@ public:
         return nullptr;
     };
 
+    auto get_texture(SDL_Renderer* renderer, std::string file) -> SDL_Texture*{
+        if (!file_exist(file)) spdlog::critical("Cannot find file at: {}", file);
+        SDL_Texture* tex = IMG_LoadTexture(renderer, file.c_str());
+        if (!tex) spdlog::critical("Failed to load: {}", file);
+        return tex;
+    };
+
 private:
     TexManager(){};
-
     TexManager(TexManager const&){};
-
     TexManager operator= (TexManager const& rhs){
         return *this;
     };

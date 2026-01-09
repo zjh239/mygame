@@ -8,7 +8,7 @@ import object;
 import vars;
 import components;
 import core.scenebus;
-import resource_manager;
+import tex_manager;
 
 void Field::init(SDL_Renderer* renderer){
 

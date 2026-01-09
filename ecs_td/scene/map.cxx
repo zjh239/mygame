@@ -22,8 +22,10 @@ void draw_grid(SDL_Renderer* renderer, Camera* camera){
         vec2 p3 = vec2(-line_len-60*i - camera->x, 0.0f+30*i - camera->y);
         vec2 p4 = vec2(line_len - 60*i - camera->x, line_len*0.5f + 30*i - camera->y);
 
-        SDL_RenderLine(renderer, p1.x, p1.y, p2.x, p2.y);
-        SDL_RenderLine(renderer, p3.x, p3.y, p4.x, p4.y);
+        SDL_RenderLine(renderer, camera->zoom*p1.x, camera->zoom*p1.y,
+                       camera->zoom*p2.x, camera->zoom*p2.y);
+        SDL_RenderLine(renderer, camera->zoom*p3.x, camera->zoom*p3.y,
+                       camera->zoom*p4.x, camera->zoom*p4.y);
     }
 };
 };

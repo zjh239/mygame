@@ -1,19 +1,24 @@
-export module time;
+//time.cxx
+module;
+#include <SDL3/SDL.h>
+export module core.time;
 
-export struct Time{
-public:
-    Time(){
-        current_frame = 0;
-        start_time=0.0;
-        current_time=0.0;
-    };
-    ~Time(){};
+export {
+using time_ms = int;
 
-    float start_time;
-    float current_time;
-    int current_frame;
+inline time_ms& get_current_time() {
+    static time_ms current_time = 0;  // ✅ 静态局部变量，全局唯一
+    return current_time;
+}
 
-private:
-    const int FRAME_RATE=60;
+// access current time
+inline time_ms current_time() {
+    return get_current_time();
+}
+
+// update time.
+inline void update_time() {
+    get_current_time() = SDL_GetTicks();
+}
 
 };
