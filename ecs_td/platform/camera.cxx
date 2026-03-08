@@ -11,7 +11,13 @@ public:
     float x, y;
     float w, h;
 
-    Camera(){};
+    Camera(){
+        x = 0.0f;
+        y = 0.0f;
+        w = 0.0f;
+        h = 0.0f;
+        zoom = 1.0f;
+    };
     ~Camera(){};
 
     float map_to_cam(float map_xy){
@@ -25,16 +31,16 @@ public:
         auto keystate = SDL_GetKeyboardState(NULL);
         if(keystate[SDL_SCANCODE_UP]){
             //move camera pos.
-            this->y -= 5;
+            y -= 5/zoom;
         }
         if(keystate[SDL_SCANCODE_DOWN]){
-            this->y += 5;
+            y += 5/zoom;
         }
         if(keystate[SDL_SCANCODE_LEFT]){
-            this->x -= 5;
+            x -= 5/zoom;
         }
         if(keystate[SDL_SCANCODE_RIGHT]){
-            this->x += 5;
+            x += 5/zoom;
         }
         if(keystate[SDL_SCANCODE_MINUS]){
             zoom -= 0.04f;

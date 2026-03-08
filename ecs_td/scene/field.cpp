@@ -105,19 +105,19 @@ void Field::keyinput(){
         if(keystate[SDL_SCANCODE_D]){
             pos.x +=speed.v;
         }
-        if(keystate[SDL_SCANCODE_UP]){
-            //move camera pos.
-            camera->y += 5;
-        }
-        if(keystate[SDL_SCANCODE_DOWN]){
-            camera->y -= 5;
-        }
-        if(keystate[SDL_SCANCODE_LEFT]){
-            camera->x -= 5;
-        }
-        if(keystate[SDL_SCANCODE_RIGHT]){
-            camera->x += 5;
-        }
+        // if(keystate[SDL_SCANCODE_UP]){
+        //     //move camera pos.
+        //     camera->y += 5;
+        // }
+        // if(keystate[SDL_SCANCODE_DOWN]){
+        //     camera->y -= 5;
+        // }
+        // if(keystate[SDL_SCANCODE_LEFT]){
+        //     camera->x -= 5;
+        // }
+        // if(keystate[SDL_SCANCODE_RIGHT]){
+        //     camera->x += 5;
+        // }
 
         // if(player.pos.x<0){player.pos.x=0;}
         // if(player.pos.x>screen_w-player.w){player.pos.x=screen_w-player.w;}

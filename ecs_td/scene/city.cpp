@@ -13,11 +13,6 @@ import tex_manager;
 void City::init(SDL_Renderer* renderer){
 
     camera = new Camera;
-    camera->x = 0.0;
-    camera->y = 0.0;
-    camera->w = 0.0;
-    camera->h = 0.0;
-    camera->zoom = 1.0;
 
     std::random_device seed;
     gen = std::mt19937(seed());
@@ -29,6 +24,8 @@ void City::init(SDL_Renderer* renderer){
     // eventbus_.sink<hitEvent>().connect<&City::onBulletHit>(*this);
 
     city_map = new Map;
+
+
 };
 
 void City::update(){
@@ -59,7 +56,11 @@ void City::clean(){
     eventbus_.disconnect(this);
 
 };
-void City::handleevent(SDL_Event* event){};
+
+void City::handleevent(SDL_Event* event){
+
+};
+
 void City::keyinput(){
     auto keystate = SDL_GetKeyboardState(NULL);
     camera->camera_update();
