@@ -10,17 +10,32 @@ import vars;
 
 export class Map{
 
+//the tile size is 120*60.
+
+float half_h = 30.0f;   // half of the mesh size. More handy to half it.
+float half_w = 2*half_h;
+
+float mesh_h = 2*half_h;
+float mesh_w = 2*mesh_h;
+
+int grid_num = 20;
+float grid_h = mesh_h*grid_num;
+float grid_w = mesh_w*grid_num;
+
+float sqp2=0.4472136;
+
 public:
-void draw_grid(SDL_Renderer* renderer, Camera* camera){
+void draw_grid(SDL_Renderer* renderer, const Camera* camera){
     SDL_SetRenderDrawColor(renderer, 255, 255, 0, SDL_ALPHA_OPAQUE);
-    //the tile size is 120*60.
-    int grid_num = 100;
-    float line_len = 60.0f*grid_num;
-    for (int i= -1*grid_num; i<=grid_num; ++i){
-        vec2 p1 = vec2(line_len+60*i - camera->x, 0.0f+30*i - camera->y);
-        vec2 p2 = vec2(-1*line_len + 60*i - camera->x, line_len*0.5f + 30*i - camera->y);
-        vec2 p3 = vec2(-line_len-60*i - camera->x, 0.0f+30*i - camera->y);
-        vec2 p4 = vec2(line_len - 60*i - camera->x, line_len*0.5f + 30*i - camera->y);
+
+    auto cam_pos = vec2(camera->x, camera->y);
+
+    for (int i= 0; i<=grid_num; ++i){
+        // calculate points of each line, convert to screen position.
+        vec2 p1 = vec2(half_w*i, -0.5*grid_h+half_h*i) - cam_pos;
+        vec2 p2 = vec2(-0.5*grid_w+half_w*i, half_h*i)- cam_pos;
+        vec2 p3 = vec2(-half_w*i, -0.5*grid_h+half_h*i)- cam_pos;
+        vec2 p4 = vec2(0.5*grid_w-half_w*i, half_h*i)- cam_pos;
 
         SDL_RenderLine(renderer, camera->zoom*p1.x, camera->zoom*p1.y,
                        camera->zoom*p2.x, camera->zoom*p2.y);
@@ -28,4 +43,66 @@ void draw_grid(SDL_Renderer* renderer, Camera* camera){
                        camera->zoom*p4.x, camera->zoom*p4.y);
     }
 };
+
+/*
+The mesh in our code is defined as
+     /     \
+   /  \1,1/  \
+  /2,1 \ / 1,2\
+  \    / \    /
+   \  /2,2\  /
+     \     /
+*/
+
+// get the mesh the mouse is in.
+vec2i get_mesh(const float x, const float y, const Camera* camera){
+// unit vec: x is 2sqrt(1/5), sqrt(1/5)
+//           y is -2sqrt(1/5), sqrt(1/5)
+    auto origin = vec2(0.0f,-0.5*grid_h);
+
+    float fx=x/camera->zoom + camera->x - origin.x;
+    float fy=y/camera->zoom + camera->y - origin.y;
+
+    float ix = ( fx + fy*2.0f ) / 120.0f;
+    float iy = (-fx + fy*2.0f ) / 120.0f;
+
+    return vec2i(ix, iy);
+};
+
+// if the mouse is inside the map.
+// bool is_on_map(const float x, const float y){
+//
+// }
+
+// get the mesh vertices of a mesh.
+vec2 get_mesh_vertex(const vec2i id, const Camera* camera){
+
+    float x = (id.x-id.y)*half_w;
+    float y = (id.x+id.y)*half_h;
+    // convert to screen
+    vec2 pos = vec2(x - camera->x, y - camera->y) * camera->zoom;
+
+    return pos;
+};
+
+
+void render_diamond(SDL_Renderer* renderer, const vec2 top)
+{
+    SDL_FColor color = {1.0f, 1.0f, 0.0f, 1.0f};
+    SDL_Vertex vertices[4] = {
+        { {top.x,          top.y}, color, {0, 0} },  // top
+        { {top.x + half_w, top.y+half_h  }, color, {0, 0} },  // right
+        { {top.x,          top.y + mesh_h}, color, {0, 0} },  // bottom
+        { {top.x - half_w, top.y+half_h  }, color, {0, 0} },  // left
+    };
+
+    // Two triangles: top-right-bottom, top-bottom-left
+    int indices[] = {
+        0, 1, 2,   // top, right, bottom
+        0, 2, 3    // top, bottom, left
+    };
+
+    SDL_RenderGeometry(renderer, NULL, vertices, 4, indices, 6);
+};
+
 };

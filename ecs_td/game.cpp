@@ -46,7 +46,7 @@ void Game::init() {
     // set base path.
     std::string path = get_base_path();
     get_current_path(get_base_path());
-    // spdlog::info("Setting base path to: {}", path);
+    // SDL_log("Setting base path to: {}", path);
 
     engine_ = new Engine;
     engine_->init();

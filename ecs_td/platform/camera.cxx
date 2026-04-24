@@ -1,4 +1,5 @@
 // camera.cxx
+// why camera file is in this folder?
 module;
 #include <SDL3/SDL.h>
 

@@ -25,15 +25,15 @@ export class Engine{
 
 public:
     Engine(){
-        std::cout<<"Game engine constructed."<<std::endl;
+        spdlog::info("Game engine constructed.");
     };
     ~Engine(){
-        std::cout<<"Game engine deconstructed."<<std::endl;
+        spdlog::info("Game engine deconstructed.");
     };
 
     void init(){
-        // spdlog::set_level(spdlog::level::debug);
-        // spdlog::debug("This message should be displayed..");
+        spdlog::set_level(spdlog::level::debug);
+        spdlog::debug("SPDLOG level set to debug.");
 
         SDL_Init(SDL_INIT_VIDEO);
 
@@ -47,13 +47,13 @@ public:
         int count = SDL_GetNumRenderDrivers();
         for (int i = 0; i < count; ++i) {
             const char* name = SDL_GetRenderDriver(i);
-            spdlog::info("Render driver[{}]: {}", i, name);
+            spdlog::debug("Render driver[{}]: {}", i, name);
         }
 
         // SDL_PropertiesID props = SDL_CreateProperties();
         // SDL_SetPointerProperty(props, SDL_PROP_RENDERER_CREATE_WINDOW_POINTER, window_);
 
-        const char* drivers[] = {"software", "gpu", "vulkan"};
+        const char* drivers[] = {"software", "gpu", "vulkan"};  // here to set specific driver.
         for (auto driver : drivers) {
             // SDL_SetStringProperty(props, SDL_PROP_RENDERER_CREATE_NAME_STRING, driver);
             // renderer_ = SDL_CreateRendererWithProperties(props);
@@ -115,7 +115,7 @@ public:
     };
 
     void quit(){
-        std::cout<<"Game engine deconstructed in quiting."<<std::endl;
+        spdlog::info("Game engine deconstructed in quiting.");
         SDL_DestroyRenderer(renderer_);
         SDL_DestroyWindow(window_);
         SDL_Quit();

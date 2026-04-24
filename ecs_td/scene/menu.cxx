@@ -41,7 +41,7 @@ void init(SDL_Renderer* renderer) override{
 
     font = TTF_OpenFont(font_path, 48);
 
-    std::string texts = "按下P进入游戏";
+    std::string texts = "按下P进入游戏\n \n方向键 - 移动镜头\n'=,-'移近、拉远镜头";
     size_t length = sizeof(texts);
 
     SDL_Color color = {255, 255, 0, 255};
@@ -74,13 +74,18 @@ void clean() override{
 };
 
 void handleevent(SDL_Event* event) override {
-
+    if (event->type == SDL_EVENT_KEY_DOWN &&
+        event->key.scancode == SDL_SCANCODE_P &&
+        !event->key.repeat)          // ignore OS key-repeat events
+    {
+        change_scene = true;
+    }
 };
 
 void keyinput(){
-    auto keystate = SDL_GetKeyboardState(NULL);
-    if(keystate[SDL_SCANCODE_P]){
-        change_scene = true;
-    }
+    // auto keystate = SDL_GetKeyboardState(NULL);
+    // if(keystate[SDL_SCANCODE_P]){
+    //     change_scene = true;
+    // }
 };
 };

@@ -141,7 +141,7 @@ void Field::spawnenemy(){
     reg_.emplace<Fire>(enemy, 0, 5000);
 
     auto& pp = reg_.get<Position>(enemy);
-    spdlog::info("Enemy generated at pos: {} {}", pp.x, pp.y);
+    spdlog::debug("Enemy generated at pos: {} {}", pp.x, pp.y);
 
 };
 
@@ -174,7 +174,7 @@ auto Field::firesystem() -> void{
             reg_.emplace<Size>(bullet, 40, 60);
             reg_.emplace<Velocity>(bullet, dx, dy);
             reg_.emplace<Texture>(bullet, bullet_tex);
-            spdlog::info("Bullet generated with direction {}, {}", dx, dy);
+            spdlog::debug("Bullet generated with direction {}, {}", dx, dy);
         }
     }
 
@@ -189,14 +189,14 @@ void Field::onBulletHit(const hitEvent& ev){
     auto &hp = reg_.get<Health>(ev.target);
 
     hp.hp -= dmg.damage;
-    spdlog::info("Target HP −= {} -> {}", dmg.damage, hp.hp);
+    spdlog::debug("Target HP −= {} -> {}", dmg.damage, hp.hp);
 
     // Destroy bullet
     reg_.destroy(ev.bullet);
 
     // If target dies
     if (hp.hp <= 0) {
-        spdlog::info("Enemy shoot to death!");
+        spdlog::debug("Enemy shoot to death!");
         reg_.destroy(ev.target);
     }
 };

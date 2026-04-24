@@ -25,7 +25,6 @@ void City::init(SDL_Renderer* renderer){
 
     city_map = new Map;
 
-
 };
 
 void City::update(){
@@ -41,6 +40,16 @@ void City::render(SDL_Renderer* renderer){
 
     anim_proceed(reg_);
     city_map->draw_grid(renderer, camera);
+
+    float x, y;
+    SDL_GetMouseState(&x, &y);
+    vec2i meshid = city_map->get_mesh(x, y, camera);
+
+    spdlog::debug("Mouse: {}, {}, Mesh: {}, {}", x, y, meshid.x, meshid.y);
+
+    vec2 vertex = city_map->get_mesh_vertex(meshid, camera);
+    spdlog::info("Vertex of this mesh: {}, {}", vertex.x, vertex.y);
+    city_map->render_diamond(renderer, vertex);
 
     auto view = reg_.view<Texture, Position, Size>();
     view.each([renderer, this](const auto& tex, const auto& pos, const auto& size){
@@ -58,15 +67,29 @@ void City::clean(){
 };
 
 void City::handleevent(SDL_Event* event){
+    if (event->type == SDL_EVENT_KEY_DOWN &&
+        event->key.scancode == SDL_SCANCODE_P &&
+        !event->key.repeat)          // ignore OS key-repeat events
+    {
+        scene_change = true;
+    }
+
+    // if (event->type == SDL_EVENT_MOUSE_MOTION) {
+    //     float x = event->motion.x;
+    //     float y = event->motion.y;
+    //     float dx = event->motion.xrel;  // relative movement since last frame
+    //     float dy = event->motion.yrel;
+    //
+    //     spdlog::debug("Mouse: {}, {}  (delta: {}, {})", x, y, dx, dy);
+    // }
+
 
 };
 
 void City::keyinput(){
-    auto keystate = SDL_GetKeyboardState(NULL);
-    camera->camera_update();
-    if(keystate[SDL_SCANCODE_P]){
-        scene_change = true;
-    }
+
+    camera->camera_update(); // because camera is moved by keys.
+
 };
 
 
