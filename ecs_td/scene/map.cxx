@@ -1,5 +1,6 @@
 //
 module;
+#include <memory>
 
 #include <SDL3/SDL.h>
 
@@ -11,7 +12,6 @@ import vars;
 export class Map{
 
 //the tile size is 120*60.
-
 float half_h = 30.0f;   // half of the mesh size. More handy to half it.
 float half_w = 2*half_h;
 
@@ -22,7 +22,9 @@ int grid_num = 20;
 float grid_h = mesh_h*grid_num;
 float grid_w = mesh_w*grid_num;
 
-float sqp2=0.4472136;
+vec2 origin = vec2(0.0f,-0.5*grid_h);
+
+std::shared_ptr<vec2> bottom;
 
 public:
 void draw_grid(SDL_Renderer* renderer, const Camera* camera){
@@ -42,6 +44,8 @@ void draw_grid(SDL_Renderer* renderer, const Camera* camera){
         SDL_RenderLine(renderer, camera->zoom*p3.x, camera->zoom*p3.y,
                        camera->zoom*p4.x, camera->zoom*p4.y);
     }
+
+
 };
 
 /*
@@ -56,9 +60,6 @@ The mesh in our code is defined as
 
 // get the mesh the mouse is in.
 vec2i get_mesh(const float x, const float y, const Camera* camera){
-// unit vec: x is 2sqrt(1/5), sqrt(1/5)
-//           y is -2sqrt(1/5), sqrt(1/5)
-    auto origin = vec2(0.0f,-0.5*grid_h);
 
     float fx=x/camera->zoom + camera->x - origin.x;
     float fy=y/camera->zoom + camera->y - origin.y;
@@ -70,30 +71,37 @@ vec2i get_mesh(const float x, const float y, const Camera* camera){
 };
 
 // if the mouse is inside the map.
-// bool is_on_map(const float x, const float y){
-//
-// }
+bool is_on_map(const float x, const float y){
+    return false;
+};
 
 // get the mesh vertices of a mesh.
-vec2 get_mesh_vertex(const vec2i id, const Camera* camera){
+void get_mesh_vertex(const float mx, const float my, const Camera* camera){
+
+    vec2i id = get_mesh(mx, my, camera);
 
     float x = (id.x-id.y)*half_w;
     float y = (id.x+id.y)*half_h;
     // convert to screen
-    vec2 pos = vec2(x - camera->x, y - camera->y) * camera->zoom;
+    vec2 a=vec2(x - camera->x, y - camera->y) + origin;
+    bottom = std::make_shared<vec2>(a*camera->zoom);
 
-    return pos;
+    return;
 };
 
 
-void render_diamond(SDL_Renderer* renderer, const vec2 top)
+void render_diamond(SDL_Renderer* renderer, const float zoom)
 {
+    if (!bottom) return;   // quit if bottom point does not exist.
+
+
     SDL_FColor color = {1.0f, 1.0f, 0.0f, 1.0f};
+
     SDL_Vertex vertices[4] = {
-        { {top.x,          top.y}, color, {0, 0} },  // top
-        { {top.x + half_w, top.y+half_h  }, color, {0, 0} },  // right
-        { {top.x,          top.y + mesh_h}, color, {0, 0} },  // bottom
-        { {top.x - half_w, top.y+half_h  }, color, {0, 0} },  // left
+        { {bottom->x,          bottom->y}, color, {0, 0} },  // bottom
+        { {bottom->x + half_w*zoom, bottom->y+half_h*zoom  }, color, {0, 0} },  // right
+        { {bottom->x,  bottom->y+mesh_h*zoom}, color, {0, 0} },  // top
+        { {bottom->x - half_w*zoom, bottom->y+half_h*zoom  }, color, {0, 0} },  // left
     };
 
     // Two triangles: top-right-bottom, top-bottom-left

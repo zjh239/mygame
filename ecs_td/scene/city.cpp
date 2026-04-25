@@ -41,15 +41,7 @@ void City::render(SDL_Renderer* renderer){
     anim_proceed(reg_);
     city_map->draw_grid(renderer, camera);
 
-    float x, y;
-    SDL_GetMouseState(&x, &y);
-    vec2i meshid = city_map->get_mesh(x, y, camera);
-
-    spdlog::debug("Mouse: {}, {}, Mesh: {}, {}", x, y, meshid.x, meshid.y);
-
-    vec2 vertex = city_map->get_mesh_vertex(meshid, camera);
-    spdlog::info("Vertex of this mesh: {}, {}", vertex.x, vertex.y);
-    city_map->render_diamond(renderer, vertex);
+    city_map->render_diamond(renderer, camera->zoom);
 
     auto view = reg_.view<Texture, Position, Size>();
     view.each([renderer, this](const auto& tex, const auto& pos, const auto& size){
@@ -75,13 +67,13 @@ void City::handleevent(SDL_Event* event){
     }
 
     // if (event->type == SDL_EVENT_MOUSE_MOTION) {
-    //     float x = event->motion.x;
-    //     float y = event->motion.y;
-    //     float dx = event->motion.xrel;  // relative movement since last frame
-    //     float dy = event->motion.yrel;
-    //
-    //     spdlog::debug("Mouse: {}, {}  (delta: {}, {})", x, y, dx, dy);
+        // float x = event->motion.x;
+        // float y = event->motion.y;
+        // float dx = event->motion.xrel;  // relative movement since last frame
+        // float dy = event->motion.yrel;
+        // spdlog::debug("Mouse: {}, {}  (delta: {}, {})", x, y, dx, dy);
     // }
+
 
 
 };
@@ -89,6 +81,13 @@ void City::handleevent(SDL_Event* event){
 void City::keyinput(){
 
     camera->camera_update(); // because camera is moved by keys.
+
+    float x, y;
+    SDL_GetMouseState(&x, &y);  // screen xy.
+    // vec2i meshid = city_map->get_mesh(x, y, camera);
+    // spdlog::debug("Mouse: {}, {}, Mesh: {}, {}", x, y, meshid.x, meshid.y);
+    city_map->get_mesh_vertex(x,y,camera);
+    // spdlog::info("Vertex of this mesh: {}, {}", vertex.x, vertex.y);
 
 };
 
