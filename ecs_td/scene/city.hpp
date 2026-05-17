@@ -24,7 +24,7 @@ class City : public Scene{
     bool scene_change = false;    // scene change flag.
 
     Camera* camera=nullptr;
-
+    SDL_Texture* house_tex=nullptr;
 public:
     // Field(){};
     Map* city_map = nullptr;
@@ -39,4 +39,5 @@ public:
 
     void keyinput();
 
+    void build_house();
 };

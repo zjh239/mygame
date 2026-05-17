@@ -12,7 +12,7 @@ import vars;
 export class Map{
 
 //the tile size is 120*60.
-float half_h = 30.0f;   // half of the mesh size. More handy to half it.
+float half_h = 30.0f;   // half of the mesh height. More handy to half it.
 float half_w = 2*half_h;
 
 float mesh_h = 2*half_h;
@@ -22,7 +22,7 @@ int grid_num = 20;
 float grid_h = mesh_h*grid_num;
 float grid_w = mesh_w*grid_num;
 
-vec2 origin = vec2(0.0f,-0.5*grid_h);
+vec2 origin = vec2(0.0f, -0.5*grid_h);
 
 std::shared_ptr<vec2> bottom;
 
@@ -44,8 +44,6 @@ void draw_grid(SDL_Renderer* renderer, const Camera* camera){
         SDL_RenderLine(renderer, camera->zoom*p3.x, camera->zoom*p3.y,
                        camera->zoom*p4.x, camera->zoom*p4.y);
     }
-
-
 };
 
 /*
@@ -94,11 +92,9 @@ void render_diamond(SDL_Renderer* renderer, const float zoom)
 {
     if (!bottom) return;   // quit if bottom point does not exist.
 
-
     SDL_FColor color = {1.0f, 1.0f, 0.0f, 1.0f};
-
     SDL_Vertex vertices[4] = {
-        { {bottom->x,          bottom->y}, color, {0, 0} },  // bottom
+        { {bottom->x,  bottom->y}, color, {0, 0} },  // bottom
         { {bottom->x + half_w*zoom, bottom->y+half_h*zoom  }, color, {0, 0} },  // right
         { {bottom->x,  bottom->y+mesh_h*zoom}, color, {0, 0} },  // top
         { {bottom->x - half_w*zoom, bottom->y+half_h*zoom  }, color, {0, 0} },  // left

@@ -6,6 +6,8 @@ module;
 
 export module components;
 
+export import components.building;
+
 export {
 
 struct Position{

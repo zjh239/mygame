@@ -25,6 +25,9 @@ void City::init(SDL_Renderer* renderer){
 
     city_map = new Map;
 
+    auto path = "../resources/farm/vegfarm_00001.png";
+    house_tex = load_texture(renderer, path);
+
 };
 
 void City::update(){
@@ -45,8 +48,8 @@ void City::render(SDL_Renderer* renderer){
 
     auto view = reg_.view<Texture, Position, Size>();
     view.each([renderer, this](const auto& tex, const auto& pos, const auto& size){
-
-        SDL_FRect rect={pos.x - camera->x, pos.y - camera->y,
+        vec2 a=vec2(pos.x - camera->x, pos.y - camera->y)*camera->zoom;
+        SDL_FRect rect={a.x, a.y,
             static_cast<float>(size.w)*camera->zoom, static_cast<float>(size.h)*camera->zoom};
         SDL_RenderTexture(renderer, tex.texture, NULL, &rect);
     });
@@ -55,7 +58,6 @@ void City::render(SDL_Renderer* renderer){
 void City::clean(){
     reg_.clear();
     eventbus_.disconnect(this);
-
 };
 
 void City::handleevent(SDL_Event* event){
@@ -67,15 +69,15 @@ void City::handleevent(SDL_Event* event){
     }
 
     // if (event->type == SDL_EVENT_MOUSE_MOTION) {
+        // build_house(mesh_id);
+        // send a signal to build the house?
+
         // float x = event->motion.x;
         // float y = event->motion.y;
         // float dx = event->motion.xrel;  // relative movement since last frame
         // float dy = event->motion.yrel;
         // spdlog::debug("Mouse: {}, {}  (delta: {}, {})", x, y, dx, dy);
     // }
-
-
-
 };
 
 void City::keyinput(){
@@ -85,10 +87,24 @@ void City::keyinput(){
     float x, y;
     SDL_GetMouseState(&x, &y);  // screen xy.
     // vec2i meshid = city_map->get_mesh(x, y, camera);
-    // spdlog::debug("Mouse: {}, {}, Mesh: {}, {}", x, y, meshid.x, meshid.y);
+    spdlog::trace("Mouse: [{}, {}]", x, y);
     city_map->get_mesh_vertex(x,y,camera);
-    // spdlog::info("Vertex of this mesh: {}, {}", vertex.x, vertex.y);
+
+    auto keystate = SDL_GetKeyboardState(NULL);
+        if(keystate[SDL_SCANCODE_Q]){
+            build_house();
+        }
 
 };
 
+void City::build_house(){
+
+    entt::entity house = reg_.create();
+    reg_.emplace<Size>(house, 240, 160);
+    reg_.emplace<Position>(house, 0,0);
+    // the position need to be given according to mouse.
+    // reg_.emplace<Speed>(house, 8);
+    // reg_.emplace<Animator>(house, 49, 0, player_tex);
+    reg_.emplace<Texture>(house, house_tex);
+};
 
