@@ -3,6 +3,7 @@
 
 #include <vector>
 #include <random>
+#include <memory>
 
 #include <SDL3/SDL.h>
 #include <SDL3_image/SDL_image.h>
@@ -25,6 +26,8 @@ class City : public Scene{
 
     Camera* camera=nullptr;
     SDL_Texture* house_tex=nullptr;
+
+    entt::entity selected_;
 public:
     // Field(){};
     Map* city_map = nullptr;
@@ -37,7 +40,7 @@ public:
     void clean() override;
     void handleevent(SDL_Event* event) override;
 
-    void keyinput();
+    // void keyinput();
 
     void build_house(const int x, const int y);
 };
