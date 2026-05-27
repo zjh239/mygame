@@ -39,5 +39,5 @@ public:
 
     void keyinput();
 
-    void build_house();
+    void build_house(const int x, const int y);
 };

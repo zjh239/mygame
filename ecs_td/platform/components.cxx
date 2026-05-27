@@ -31,6 +31,8 @@ struct Rectangle{
     float x, y, w, h;
 };
 
+struct Preselect{};
+
 struct Animator{
     int tot;
     int cur;

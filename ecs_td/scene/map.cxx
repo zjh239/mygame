@@ -68,12 +68,25 @@ vec2i get_mesh(const float x, const float y, const Camera* camera){
     return vec2i(ix, iy);
 };
 
+// get the mesh the mouse is in.
+vec2 get_screen_xy(const float mx, const float my, const Camera* camera){
+
+    vec2i id = get_mesh(mx, my, camera);
+
+    float x = (id.x-id.y)*half_w;
+    float y = (id.x+id.y)*half_h;
+    // convert to map coord.
+    vec2 a=vec2(x, y) + origin;
+
+    return a;
+};
+
 // if the mouse is inside the map.
 bool is_on_map(const float x, const float y){
     return false;
 };
 
-// get the mesh vertices of a mesh.
+// get the mesh vertices of a mesh, i.e., map coord.
 void get_mesh_vertex(const float mx, const float my, const Camera* camera){
 
     vec2i id = get_mesh(mx, my, camera);
@@ -81,8 +94,8 @@ void get_mesh_vertex(const float mx, const float my, const Camera* camera){
     float x = (id.x-id.y)*half_w;
     float y = (id.x+id.y)*half_h;
     // convert to screen
-    vec2 a=vec2(x - camera->x, y - camera->y) + origin;
-    bottom = std::make_shared<vec2>(a*camera->zoom);
+    vec2 a=(vec2(x - camera->x, y - camera->y) + origin)*camera->zoom;
+    bottom = std::make_shared<vec2>(a);
 
     return;
 };

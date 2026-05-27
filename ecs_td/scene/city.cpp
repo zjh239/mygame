@@ -48,6 +48,7 @@ void City::render(SDL_Renderer* renderer){
 
     auto view = reg_.view<Texture, Position, Size>();
     view.each([renderer, this](const auto& tex, const auto& pos, const auto& size){
+        // convert from map coord to screen coord.
         vec2 a=vec2(pos.x - camera->x, pos.y - camera->y)*camera->zoom;
         SDL_FRect rect={a.x, a.y,
             static_cast<float>(size.w)*camera->zoom, static_cast<float>(size.h)*camera->zoom};
@@ -89,21 +90,29 @@ void City::keyinput(){
     // vec2i meshid = city_map->get_mesh(x, y, camera);
     spdlog::trace("Mouse: [{}, {}]", x, y);
     city_map->get_mesh_vertex(x,y,camera);
+    vec2 vert = city_map->get_screen_xy(x,y,camera);
 
     auto keystate = SDL_GetKeyboardState(NULL);
         if(keystate[SDL_SCANCODE_Q]){
-            build_house();
+            build_house(static_cast<int>(vert.x), static_cast<int>(vert.y));
         }
+
+    auto view = reg_.view<Position, Preselect>();
+    for (auto kk : view){
+        auto& pos = view.get<Position>(kk);
+        pos.x = x;
+        pos.y = y;
+    }
 
 };
 
-void City::build_house(){
+void City::build_house(const int x, const int y){
 
     entt::entity house = reg_.create();
     reg_.emplace<Size>(house, 240, 160);
-    reg_.emplace<Position>(house, 0,0);
+    reg_.emplace<Position>(house, x, y);
     // the position need to be given according to mouse.
-    // reg_.emplace<Speed>(house, 8);
+    reg_.emplace<Preselect>(house);
     // reg_.emplace<Animator>(house, 49, 0, player_tex);
     reg_.emplace<Texture>(house, house_tex);
 };
