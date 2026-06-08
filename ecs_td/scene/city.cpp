@@ -133,6 +133,7 @@ void City::handleevent(SDL_Event* event){
                 reg_.emplace<Texture>(house, house_tex);
 
                 reg_.destroy(selected_);
+                spdlog::info("Texture placed at {}, {};", vert.x, vert.y);
             }
             break;
     }

@@ -1,7 +1,7 @@
 ### Notes
 
 ##### About highlight the mesh
-The scene get the mouse coord., get the info of current mesh and also the mesh coord. Then the mesh coord is passed to the rendering side.
+The scene get the mouse coord., get the info of current mesh and also the mesh coord. Then the mesh coord is passed to the rendering side. _There should be three kinds of _
 
 ##### Put a texture at click
 - When initializing a scene, bind a signal type to a function. When this signal type is detected, it is sent to that function.

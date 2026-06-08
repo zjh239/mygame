@@ -1,8 +1,8 @@
 export module vars;
 
 export{
-const int screen_w=1080;
-const int screen_h=1920;
+const int screen_w=1920;
+const int screen_h=1080;
 
 struct vec2 {
     float x = 0.0f;
